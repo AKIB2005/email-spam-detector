@@ -83,7 +83,8 @@ test('missing and malformed model fails validation', () => {
     {...model, stop_words:null}]) assert.throws(() => api.create(bad), /Invalid model/);
 });
 test('inline browser scripts parse', () => {
-  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
+  // Preserve the approved Phase 1 script-syntax regression after the entrypoint migration.
+  const html = fs.readFileSync(require.resolve('./reference/phase1.html'), 'utf8');
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 3, 'entrypoint, visual effects and scanner scripts must be present');
   for (const match of scripts) new vm.Script(match[1]);

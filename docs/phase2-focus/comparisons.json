@@ -1,0 +1,23 @@
+[
+  {
+    "state": "idle",
+    "byteIdentical": true,
+    "visual": null,
+    "geometryEqual": true,
+    "animationStylesEqual": true
+  },
+  {
+    "state": "scanning",
+    "byteIdentical": true,
+    "visual": null,
+    "geometryEqual": true,
+    "animationStylesEqual": true
+  },
+  {
+    "state": "result",
+    "byteIdentical": true,
+    "visual": null,
+    "geometryEqual": true,
+    "animationStylesEqual": true
+  }
+]

@@ -40,7 +40,7 @@ Most spam filters are black boxes. HAMMER is built to be understood as well as u
 - **Private by design.** Classification happens in JavaScript on the visitor's device. No API calls, no uploads, no tracking.
 - **Explainable.** Every verdict comes with the words that pushed the score toward spam or toward legitimate, plus a step-by-step breakdown of the real numbers behind it.
 - **Reproducible.** Training lives in Python (`training/`), and the exported model is verified against the browser implementation.
-- **Zero infrastructure.** Open `index.html` locally, or host the folder on any static host.
+- **Static hosting.** Build with Vite and serve `dist/` on any static host. Inference still needs no backend.
 
 ## Features
 
@@ -110,10 +110,12 @@ Spam-class precision for the chosen model is 99.3% and recall is 97.5%.
 ## Project structure
 
 ```
-index.html              the website (UI and interaction)
+index.html              Vite entrypoint
+src/                    React 19 + strict TypeScript UI, existing CSS and typed inference adapter
 spam.js                 classifier logic (runs in the browser)
 model.js                exported trained model
-vercel.json             tells Vercel this is a static site
+tests/                  Phase 1 regressions, approved HTML reference and browser verification
+vercel.json             Vite build and static dist/ deployment
 training/
   train_export.py       trains the models and writes ../model.js
   preprocess.py         email cleaning used in training
@@ -121,17 +123,26 @@ training/
   data/                 put your CSV datasets here (not committed)
 ```
 
-`index.html` loads `model.js` and `spam.js` from the same folder, so keep the three files together.
+The build copies `model.js` and `spam.js` byte-for-byte. The approved Phase 1 application is recoverable at commit `5eeb31a`; its HTML is also preserved in `tests/reference/phase1.html`.
 
 ## Getting started
 
 ### Run the website locally
 
-Open `index.html` in any browser. No installation is needed. The page works offline, except that the Google Sans Flex font is loaded from Google Fonts and falls back to a system font without a connection.
+Use a Node version supported by the installed Vite release (this migration was verified with Node 26.12.1):
+
+```bash
+npm ci
+npm run dev
+```
+
+For production validation, run `npm run build` followed by `npm run preview`. Serve the built app over HTTP; opening the module-based entrypoint directly as a file is no longer supported. Inference remains local and needs no external service. Google Fonts is optional and falls back to a system font when unavailable; offline caching is a later phase.
+
+Run `npm test` for Phase 1 and React lifecycle regressions, and `npm run test:browser` after a build for standalone browser comparison. Set `HAMMER_PYTHON` to a configured Python interpreter to enable Python parity tests. Browser verification uses installed Chrome by default; `HAMMER_BROWSER` can select another compatible executable.
 
 ### Deploy
 
-Because the site is static, deploy the repository root to any static host. Vercel is configured through `vercel.json`, and GitHub Pages works as well.
+Vercel runs `npm ci` and `npm run build`, then publishes only `dist/`, as configured in `vercel.json`. Other static hosts can publish the same output. No deployment was performed during the migration.
 
 ## Retraining the model
 
@@ -182,14 +193,13 @@ This prints accuracy, false positives and false negatives for both models, then 
 
 **6. Check and publish**
 
-Open `index.html` to test the new model, then push the change:
+For a separately approved future training change, rebuild and preview the exported model before publishing:
 ```bash
 cd ..
-git add model.js
-git commit -m "Retrain model with more data"
-git push
+npm run build
+npm run preview
 ```
-Vercel or GitHub Pages redeploys automatically.
+Training and production model replacement were not part of Phases 1 or 2. See the audit and upgrade roadmap before dataset or model changes.
 
 **Tips for a better model:** add a modern spam dataset (such as SpamAssassin), add emails from your own inbox, and compare false positives before and after retraining.
 
@@ -209,7 +219,7 @@ Vercel or GitHub Pages redeploys automatically.
 
 ## Tech stack
 
-Python · scikit-learn · pandas · JavaScript · HTML/CSS · Vercel
+React 19 · TypeScript (strict) · Vite · existing CSS · Vitest · Playwright · Python · scikit-learn · pandas · browser JavaScript · Vercel
 
 ## Acknowledgements
 

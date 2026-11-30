@@ -1,6 +1,6 @@
 # HAMMER upgrade roadmap
 
-Only Phase 1 is implemented. Every phase below requires separate approval. Preserve the frozen baseline, regression fixtures, model identity and privacy guarantees across migrations.
+Phases 1 and 2 are implemented; see [Phase 2 verification](PHASE2_VERIFICATION.md). Phases 3 onward require separate approval. Preserve the frozen baseline, regression fixtures, model identity and privacy guarantees across migrations.
 
 | Phase | Scope and acceptance gates |
 | --- | --- |

@@ -1,5 +1,13 @@
 # HAMMER Phase 1 baseline and audit
 
+## Latest verification: 2026-11-30
+
+The earlier narrative below describes the original Phase 1 work. This follow-up started on `feature/flagship-upgrade`, HEAD `5eeb31a`, with six tracked modifications and an existing untracked React/Vite migration (source, dependencies, reference HTML, browser harness and Phase 2 evidence). Those changes were preserved. The working tree is **not** the Phase 1 application. No migration implementation was performed in this follow-up.
+
+Independent raw-byte hashing matches the original commit, Phase 1 commit and working-tree model: `059f1cf6c56a0dd81d75bab90ff8b6c90e554756008e60e1c19f1dd5335da8ce`. The inference threshold remains `probability >= 0.5`. All 14 Phase 1 tests passed with Python parity enabled; all nine existing React tests also passed. Build/typecheck, editor diagnostics and whitespace checks passed.
+
+Fresh standalone Chrome/HTTP comparison of original `d7ef449` against stabilized `5eeb31a`: **103 checks passed, zero failures/errors**, 20 screenshots at 1440/1024/768/390/360px; all ten pairs match exactly. New evidence is retained in [verification-followup](docs/verification-followup/results.json), without replacing earlier captures. The separately rebuilt working tree returned **102 passed, one failed, zero page errors**: 390px result PNG equality failed. Its [evidence](docs/phase2-regression/results.json) is retained; visual similarity does not establish exact parity. Phase 1 verification passes for its committed snapshot, not blanket approval of the dirty migrated tree. See [the latest verification addendum](docs/PHASE1_VERIFICATION.md#latest-verification-addendum-2026-11-30).
+
 Captured 2026-11-30 from `main` commit `d7ef449` (Fixed alignment).
 Remote: https://github.com/AKIB2005/email-spam-detector.git. Initial working tree was clean; no user edits existed. Work proceeds on `feature/flagship-upgrade`; no commit, push or deployment authorized.
 

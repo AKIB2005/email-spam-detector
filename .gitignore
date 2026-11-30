@@ -4,3 +4,6 @@ training/emails.csv
 .vercel/
 .DS_Store
 training/data/*.csv
+node_modules/
+dist/
+*.tsbuildinfo
