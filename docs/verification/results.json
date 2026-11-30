@@ -1,0 +1,551 @@
+{
+  "baselineCommit": "d7ef449",
+  "model": {
+    "baseline": "059f1cf6c56a0dd81d75bab90ff8b6c90e554756008e60e1c19f1dd5335da8ce",
+    "current": "059f1cf6c56a0dd81d75bab90ff8b6c90e554756008e60e1c19f1dd5335da8ce"
+  },
+  "browser": "158.0.8127.89",
+  "fonts": "External requests blocked in both versions; system fallback used.",
+  "screenshots": [
+    {
+      "name": "baseline-1440-idle.png",
+      "width": 1440,
+      "height": 2794,
+      "sha256": "f99e2b2af27cd06bb6b72bb69b0421e2a83ba9eb9cb81513ba6a89e807492b86"
+    },
+    {
+      "name": "baseline-1440-result.png",
+      "width": 1000,
+      "height": 783,
+      "sha256": "3a9412d1e68a37b474307db5be969cc91b42cd12e53232905328079e6110c0fc"
+    },
+    {
+      "name": "current-1440-idle.png",
+      "width": 1440,
+      "height": 2794,
+      "sha256": "f99e2b2af27cd06bb6b72bb69b0421e2a83ba9eb9cb81513ba6a89e807492b86"
+    },
+    {
+      "name": "current-1440-result.png",
+      "width": 1000,
+      "height": 783,
+      "sha256": "3a9412d1e68a37b474307db5be969cc91b42cd12e53232905328079e6110c0fc"
+    },
+    {
+      "name": "baseline-1024-idle.png",
+      "width": 1024,
+      "height": 2891,
+      "sha256": "2a0898bd65f0ebca9961053adedfa014a53e2e153f6fc5135ca4734c3734f3b3"
+    },
+    {
+      "name": "baseline-1024-result.png",
+      "width": 920,
+      "height": 783,
+      "sha256": "cf211f3a97f9f0c4316a31f416a15b82eb8e13d86cc92c4f5ed027ee11481101"
+    },
+    {
+      "name": "current-1024-idle.png",
+      "width": 1024,
+      "height": 2891,
+      "sha256": "2a0898bd65f0ebca9961053adedfa014a53e2e153f6fc5135ca4734c3734f3b3"
+    },
+    {
+      "name": "current-1024-result.png",
+      "width": 920,
+      "height": 783,
+      "sha256": "cf211f3a97f9f0c4316a31f416a15b82eb8e13d86cc92c4f5ed027ee11481101"
+    },
+    {
+      "name": "baseline-768-idle.png",
+      "width": 768,
+      "height": 3509,
+      "sha256": "a829ce263514d05615f10a3acc34ccb2f2e92a938d39e316beeb3c8e41f8a656"
+    },
+    {
+      "name": "baseline-768-result.png",
+      "width": 664,
+      "height": 1237,
+      "sha256": "4675d0215a8bd31949fdde1b9d57a98eaaea76f4809c31c2d16fda46af6f91c5"
+    },
+    {
+      "name": "current-768-idle.png",
+      "width": 768,
+      "height": 3509,
+      "sha256": "a829ce263514d05615f10a3acc34ccb2f2e92a938d39e316beeb3c8e41f8a656"
+    },
+    {
+      "name": "current-768-result.png",
+      "width": 664,
+      "height": 1237,
+      "sha256": "4675d0215a8bd31949fdde1b9d57a98eaaea76f4809c31c2d16fda46af6f91c5"
+    },
+    {
+      "name": "baseline-390-idle.png",
+      "width": 390,
+      "height": 4584,
+      "sha256": "43704e6424c7852101379f47b371411c176000e79fdb9145b5c4d99f97735302"
+    },
+    {
+      "name": "baseline-390-result.png",
+      "width": 350,
+      "height": 1432,
+      "sha256": "87fc153f86882038dae7f353a02b5725560058577ef25f1f6ff434c1a87abd1b"
+    },
+    {
+      "name": "current-390-idle.png",
+      "width": 390,
+      "height": 4584,
+      "sha256": "43704e6424c7852101379f47b371411c176000e79fdb9145b5c4d99f97735302"
+    },
+    {
+      "name": "current-390-result.png",
+      "width": 350,
+      "height": 1432,
+      "sha256": "87fc153f86882038dae7f353a02b5725560058577ef25f1f6ff434c1a87abd1b"
+    },
+    {
+      "name": "baseline-360-idle.png",
+      "width": 360,
+      "height": 4707,
+      "sha256": "507d1ec8ed3fa79aa4fb50ac06a9a3a4831be21756f0792d9f3d90c5a728e5f7"
+    },
+    {
+      "name": "baseline-360-result.png",
+      "width": 320,
+      "height": 1465,
+      "sha256": "9256c9d5feb96613f26b4437954d09919441a9353eae608e80387914209ceac8"
+    },
+    {
+      "name": "current-360-idle.png",
+      "width": 360,
+      "height": 4707,
+      "sha256": "507d1ec8ed3fa79aa4fb50ac06a9a3a4831be21756f0792d9f3d90c5a728e5f7"
+    },
+    {
+      "name": "current-360-result.png",
+      "width": 320,
+      "height": 1465,
+      "sha256": "9256c9d5feb96613f26b4437954d09919441a9353eae608e80387914209ceac8"
+    }
+  ],
+  "checks": [
+    {
+      "name": "baseline/1440/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: completed",
+      "passed": true
+    },
+    {
+      "name": "current/1440/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1440: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "current/1440: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "current/1440/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1440: unsupported input UI 10",
+      "passed": true
+    },
+    {
+      "name": "current/1440: unsupported input UI 4",
+      "passed": true
+    },
+    {
+      "name": "current/1440: unsupported input UI 12",
+      "passed": true
+    },
+    {
+      "name": "current/1440: unsupported input UI 100001",
+      "passed": true
+    },
+    {
+      "name": "current/1440/long-result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1440: completed",
+      "passed": true
+    },
+    {
+      "name": "baseline/1024/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/1024: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "baseline/1024: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "baseline/1024/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/1024: completed",
+      "passed": true
+    },
+    {
+      "name": "current/1024/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1024: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "current/1024: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "current/1024/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1024: unsupported input UI 10",
+      "passed": true
+    },
+    {
+      "name": "current/1024: unsupported input UI 4",
+      "passed": true
+    },
+    {
+      "name": "current/1024: unsupported input UI 12",
+      "passed": true
+    },
+    {
+      "name": "current/1024: unsupported input UI 100001",
+      "passed": true
+    },
+    {
+      "name": "current/1024/long-result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/1024: completed",
+      "passed": true
+    },
+    {
+      "name": "baseline/768/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/768: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "baseline/768: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "baseline/768/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/768: completed",
+      "passed": true
+    },
+    {
+      "name": "current/768/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/768: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "current/768: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "current/768/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/768: unsupported input UI 10",
+      "passed": true
+    },
+    {
+      "name": "current/768: unsupported input UI 4",
+      "passed": true
+    },
+    {
+      "name": "current/768: unsupported input UI 12",
+      "passed": true
+    },
+    {
+      "name": "current/768: unsupported input UI 100001",
+      "passed": true
+    },
+    {
+      "name": "current/768/long-result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/768: completed",
+      "passed": true
+    },
+    {
+      "name": "baseline/390/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "baseline/390/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: completed",
+      "passed": true
+    },
+    {
+      "name": "current/390/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/390: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "current/390: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "current/390/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/390: unsupported input UI 10",
+      "passed": true
+    },
+    {
+      "name": "current/390: unsupported input UI 4",
+      "passed": true
+    },
+    {
+      "name": "current/390: unsupported input UI 12",
+      "passed": true
+    },
+    {
+      "name": "current/390: unsupported input UI 100001",
+      "passed": true
+    },
+    {
+      "name": "current/390/long-result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/390: completed",
+      "passed": true
+    },
+    {
+      "name": "baseline/360/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/360: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "baseline/360: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "baseline/360/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "baseline/360: completed",
+      "passed": true
+    },
+    {
+      "name": "current/360/idle: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/360: reduced motion idle",
+      "passed": true
+    },
+    {
+      "name": "current/360: reduced-motion result/highlighting",
+      "passed": true
+    },
+    {
+      "name": "current/360/result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/360: unsupported input UI 10",
+      "passed": true
+    },
+    {
+      "name": "current/360: unsupported input UI 4",
+      "passed": true
+    },
+    {
+      "name": "current/360: unsupported input UI 12",
+      "passed": true
+    },
+    {
+      "name": "current/360: unsupported input UI 100001",
+      "passed": true
+    },
+    {
+      "name": "current/360/long-result: viewport/layout/overflow",
+      "passed": true
+    },
+    {
+      "name": "current/360: completed",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: hammer replay",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: loading state",
+      "passed": true
+    },
+    {
+      "name": "baseline/1440: result transition",
+      "passed": true
+    },
+    {
+      "name": "current/1440: hammer replay",
+      "passed": true
+    },
+    {
+      "name": "current/1440: loading state",
+      "passed": true
+    },
+    {
+      "name": "current/1440: result transition",
+      "passed": true
+    },
+    {
+      "name": "current/1440: clear state",
+      "passed": true
+    },
+    {
+      "name": "current/1440: normal-motion unsupported 10",
+      "passed": true
+    },
+    {
+      "name": "current/1440: normal-motion unsupported 100001",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: hammer replay",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: loading state",
+      "passed": true
+    },
+    {
+      "name": "baseline/390: result transition",
+      "passed": true
+    },
+    {
+      "name": "current/390: hammer replay",
+      "passed": true
+    },
+    {
+      "name": "current/390: loading state",
+      "passed": true
+    },
+    {
+      "name": "current/390: result transition",
+      "passed": true
+    },
+    {
+      "name": "current/390: clear state",
+      "passed": true
+    },
+    {
+      "name": "current/390: normal-motion unsupported 10",
+      "passed": true
+    },
+    {
+      "name": "current/390: normal-motion unsupported 100001",
+      "passed": true
+    },
+    {
+      "name": "1440/idle: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "1440/result: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "1024/idle: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "1024/result: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "768/idle: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "768/result: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "390/idle: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "390/result: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "360/idle: baseline/current PNG equality",
+      "passed": true
+    },
+    {
+      "name": "360/result: baseline/current PNG equality",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "passed": 103,
+    "failed": 0,
+    "errors": 0
+  }
+}

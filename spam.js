@@ -11,10 +11,16 @@
     amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
   };
 
+  const MAX_INPUT_LENGTH = 100000; // Combined UTF-16 code units, checked before cleaning.
+  function codePoint(n) {
+    return Number.isInteger(n) && n >= 0 && n <= 0x10ffff
+      ? String.fromCodePoint(n) : "\uFFFD";
+  }
+
   function decodeEntities(text) {
     return text
-      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-      .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (_, n) => codePoint(Number(n)))
+      .replace(/&#x([0-9a-f]+);/gi, (_, h) => codePoint(parseInt(h, 16)))
       .replace(/&([a-z]+);/gi, (m, name) => NAMED_ENTITIES[name.toLowerCase()] ?? m);
   }
 
@@ -56,16 +62,28 @@
   }
 
   function create(model) {
+    if (!model || !Array.isArray(model.terms) || !model.terms.length ||
+        !Array.isArray(model.idf) || !Array.isArray(model.weights) ||
+        model.idf.length !== model.terms.length || model.weights.length !== model.terms.length ||
+        !Number.isFinite(model.bias) || !model.terms.every(t => typeof t === "string" && /^[a-z]+(?: [a-z]+)?$/.test(t)) ||
+        new Set(model.terms).size !== model.terms.length ||
+        !model.idf.every(v => Number.isFinite(v) && v > 0 && v < 1e100) ||
+        !model.weights.every(v => Number.isFinite(v) && Math.abs(v) < 1e100) ||
+        !Array.isArray(model.stop_words) || !model.stop_words.every(t => typeof t === "string")) {
+      throw new Error("Invalid model data");
+    }
     const vocab = new Map();
     model.terms.forEach((t, i) => vocab.set(t, i));
     const stop = new Set(model.stop_words);
 
     function predict(subject, body) {
+      if (String(subject || "").length + String(body || "").length > MAX_INPUT_LENGTH)
+        return { label: "inconclusive", reason: "Input exceeds the 100,000 character limit.", spamProbability: null };
       const subj = String(subject || "").trim();
       const text = String(body || "").trim();
       const raw = subj ? "Subject: " + subj + "\n" + text : text;
       const cleaned = prepareEmail(raw);
-      if (!cleaned) return null;
+      if (!raw.trim()) return null;
 
       // Facts about the cleaning step, for the explanation view
       const noUrls = raw.replace(URL_RE, " ");
@@ -86,6 +104,8 @@
         add(tokens[i]);
         if (i + 1 < tokens.length) add(tokens[i] + " " + tokens[i + 1]);
       }
+
+      if (!counts.size) return { label: "inconclusive", reason: "Insufficient model evidence: no known words or phrases matched.", spamProbability: null, featuresFound: 0 };
 
       // TF-IDF with sublinear tf and L2 normalisation
       const values = [];

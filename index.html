@@ -417,7 +417,7 @@
   </nav>
 
   <header class="hero" id="top">
-    <div class="forge play" id="forge" role="img" aria-label="A hammer strikes the HAMMER nameplate. Click to replay.">
+    <div class="forge play" id="forge" role="button" tabindex="0" aria-label="Replay the hammer strike animation">
       <div class="plate"><span>HAMMER</span></div>
       <svg class="hammer" viewBox="0 0 80 130" aria-hidden="true">
         <defs><linearGradient id="hd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8480"/><stop offset="1" stop-color="#3a3532"/></linearGradient></defs>
@@ -616,6 +616,7 @@
   const forge = $("forge");
   function swing() { forge.classList.remove("play"); void forge.offsetWidth; forge.classList.add("play"); }
   forge.onclick = swing;
+  forge.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); swing(); } };
 
   /* Stats row: three badges (numbers count up after the hammer strike) */
   const cntB = (to, dec, suf, text) => '<b class="cnt" data-to="' + to + '" data-dec="' + dec + '" data-suf="' + suf + '">' + text + '</b>';
@@ -707,7 +708,9 @@
   }
 
   /* Step-by-step explanation with the real numbers */
+  const stepTimers = [];
   function explain(r) {
+    stepTimers.splice(0).forEach(clearTimeout);
     const p = r.replaced, pct = Math.round(r.spamProbability * 100), evidence = r.score - r.bias;
     const plural = (n, w) => n + " " + w + (n === 1 ? "" : w.endsWith("ss") ? "es" : "s");
     $("howlead").textContent = "This is what HAMMER did to your email, step by step.";
@@ -744,16 +747,26 @@
 
     document.querySelectorAll(".step").forEach((s, i) => {
       s.classList.remove("live");
-      setTimeout(() => s.classList.add("live"), 150 * (i + 1));
+      stepTimers.push(setTimeout(() => s.classList.add("live"), 150 * (i + 1)));
     });
   }
 
   function hide(error) {
+    stepTimers.splice(0).forEach(clearTimeout);
     $("result").style.display = "none";
     $("placeholder").style.display = "block";
     $("ptext").textContent = "The result will appear here.";
     $("error").style.display = error ? "block" : "none";
     if (error) $("error").textContent = error;
+    $("howlead").textContent = "Run a scan and this section fills in with the real numbers from your email.";
+    $("s1c").hidden = true;
+    $("s1c").textContent = "";
+    $("highlight").textContent = "";
+    $("spam-words").textContent = "";
+    $("ham-words").textContent = "";
+    $("s3c").textContent = "";
+    ["s1t", "s2t", "s3t", "s4t"].forEach(id => { $(id).textContent = "Awaiting a supported scan."; });
+    document.querySelectorAll(".step").forEach(s => s.classList.remove("live"));
   }
 
   function show(r, subject, body) {
@@ -785,8 +798,15 @@
     if (busy) return;
     if (!detector) return hide("The model could not be loaded. Keep model.js and spam.js in the same folder as this page.");
     const subject = $("subject").value, body = $("body").value;
-    const r = detector.predict(subject, body);
+    let r;
+    try { r = detector.predict(subject, body); }
+    catch (err) { return hide("The scan could not be completed. Please check the model and input."); }
     if (!r) return hide("Enter a subject or some email text first.");
+    if (r.label === "inconclusive") {
+      hide();
+      $("ptext").textContent = "Inconclusive — " + r.reason;
+      return;
+    }
 
     $("error").style.display = "none";
     $("result").style.display = "none";
