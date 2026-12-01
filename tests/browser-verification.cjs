@@ -12,7 +12,8 @@ const phase1Commit = process.env.HAMMER_VERIFY_PHASE1;
 const production = !phase1Commit && fs.existsSync(path.join(root, 'package.json'));
 if (production && !fs.existsSync(path.join(root, 'dist/index.html'))) throw new Error('Run npm run build before browser verification.');
 // Preserve the approved Phase 1 evidence when checking the migrated application.
-const output = path.join(root, 'docs', phase1Commit ? 'verification-followup' : production ? 'phase2-regression' : 'verification');
+const output = process.env.HAMMER_VERIFY_OUTPUT ? path.resolve(root, process.env.HAMMER_VERIFY_OUTPUT) : fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hammer-phase1-'));
+if (process.env.HAMMER_VERIFY_OUTPUT && fs.existsSync(output)) throw new Error('Verification output already exists; choose a new directory.');
 const files = ['index.html', 'spam.js', 'model.js'];
 const original = Object.fromEntries(files.map(name => [name, execFileSync('git', ['show', `d7ef449:${name}`], {cwd:root})]));
 const current = Object.fromEntries(files.map(name => [name, phase1Commit

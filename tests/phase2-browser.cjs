@@ -14,7 +14,8 @@ const compareImage = require(
   ),
 ).utils.getComparator("image/png");
 const root = path.resolve(__dirname, ".."),
-  output = path.resolve(root, process.env.HAMMER_VERIFY_OUTPUT || "docs/phase2");
+  output = process.env.HAMMER_VERIFY_OUTPUT ? path.resolve(root, process.env.HAMMER_VERIFY_OUTPUT) : fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hammer-phase2-'));
+if (process.env.HAMMER_VERIFY_OUTPUT && fs.existsSync(output)) throw new Error('Verification output already exists; choose a new directory.');
 const hash = (buffer) => createHash("sha256").update(buffer).digest("hex");
 const original = Object.fromEntries(
   ["index.html", "model.js", "spam.js"].map((name) => [
