@@ -1,4 +1,16 @@
-# Phase 3A/3B verification
+# Phase 3 verification
+
+## Phase 3C continuation
+
+No email corpus is approved or downloaded: Nazario's original maintainer describes privacy and label limits; MeAJOR contains withdrawn TREC corpora and underlying rights remain unresolved. See [dataset decisions](ML_DATASETS.md). Production selection remains blocked; no real-data training or real-world metrics are claimed.
+
+Prefix-indexed exact Jaccard replaced exhaustive comparison, with a dense-data quadratic worst case. The group-aware splitter now seeks class balance, validates both labels in every partition, and fails closed if its heuristic cannot do so. A seeded 500/2,000/5,000-row synthetic benchmark produced audit times 0.0226/0.0810/0.2085 seconds, and split times including audit 0.7524/2.2752/6.4319 seconds, respectively. Python traced peak memory was 0.50/2.03/5.06 MB. This sparse synthetic fixture generated zero candidate comparisons; it is not representative of dense real corpora. Measurements depend on the local machine.
+
+The pinned isolated Python 3.15 environment ran ten Python tests, including indexed-vs-exhaustive comparisons, grouped split checks, expanded Hindi/Marathi/emoji/combining/mixed-script Python/JS fixtures, all 12 model/feature combinations, sigmoid and isotonic paths, and unknown-vocabulary and insufficient-data guards. Node regression 14/14 and React 11/11 passed; TypeScript and production build passed. Universal Unicode parity is not established.
+
+Fresh isolated browser runs returned **414 passed, 0 failed, 0 page errors** for Phase 2 and **103 passed, 0 failed, 0 page errors** for Phase 1 compatibility. Their local ignored output directories are `training/phase3/artifacts/phase3c-browser` and `training/phase3/artifacts/phase3c-phase1`; earlier evidence was not overwritten. `pip check` found no broken requirements. Production `model.js` SHA-256 remains `059f1cf6c56a0dd81d75bab90ff8b6c90e554756008e60e1c19f1dd5335da8ce`, and `spam.js` remains `428679573bde002cc163e02eedae1e4087c1b2e44d0195429a309b15d499def1`.
+
+One **synthetic-only** 120-row smoke experiment exercised 24 model/feature/hyperparameter combinations with 84/18/18 train/validation/test rows. It selected word Multinomial NB, alpha 0.1, threshold 0.99687. Its constructed held-out examples gave TN/FP/FN/TP 9/0/0/9, Brier 0.00000979 and ECE 0.00313; nine test rows were counted inconclusive by the illustrative margin. These artificially easy examples verify execution only, not model performance or a production candidate. Validation was reused for calibration, threshold and selection. The resulting optimism and small sample invalidate model-quality conclusions. The full ignored local report is `training/phase3/artifacts/phase3c-synthetic.json`; commands and limitations are in [ML_PIPELINE.md](ML_PIPELINE.md).
 
 ## Continuation: dataset-independent infrastructure
 

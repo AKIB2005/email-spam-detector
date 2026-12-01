@@ -54,18 +54,27 @@ def audit(rows, threshold=.85):
     for i, row in enumerate(rows):
         exact[canonical(row)].append(i)
         raw[(row['subject'], row['text'])].append(i)
-    # Exhaustive token-set Jaccard; transparent but quadratic, so use on bounded datasets.
-    tokens = [set(re.findall(r'\w+', canonical(r))) for r in rows]
-    near = []
-    for i in range(len(rows)):
-        for j in range(i):
-            if canonical(rows[i]) == canonical(rows[j]): continue
-            union = tokens[i] | tokens[j]
-            score = len(tokens[i] & tokens[j]) / len(union) if union else 0
+    # Exact prefix-filtered Jaccard join. Global token order ensures that any
+    # qualifying pair shares a prefix token; dense buckets can still be quadratic.
+    texts = [canonical(r) for r in rows]
+    tokens = [set(re.findall(r'\w+', text)) for text in texts]
+    frequencies = Counter(token for item in tokens for token in item)
+    index = defaultdict(list); near = []; comparisons = 0
+    for i, item in enumerate(tokens):
+        ordered = sorted(item, key=lambda token: (frequencies[token], token))
+        prefix = ordered[:len(item) - math.ceil(threshold * len(item)) + 1] if item else []
+        candidates = set(j for token in prefix for j in index[token])
+        for j in sorted(candidates):
+            if texts[i] == texts[j]: continue
+            other = tokens[j]
+            if min(len(item), len(other)) < threshold * max(len(item), len(other)): continue
+            comparisons += 1
+            score = len(item & other) / len(item | other)
             if score >= threshold: near.append((j, i, round(score, 4)))
+        for token in prefix: index[token].append(i)
     groups = [v for v in exact.values() if len(v) > 1]
     return {'distribution': dict(Counter(str(r['label']) for r in rows)), 'raw_exact_duplicates': [v for v in raw.values() if len(v)>1], 'exact_duplicates': groups,
-            'conflicting_exact': [g for g in groups if len({rows[i]['label'] for i in g}) > 1], 'near_duplicates': near}
+            'conflicting_exact': [g for g in groups if len({rows[i]['label'] for i in g}) > 1], 'near_duplicates': near, 'candidate_comparisons': comparisons}
 
 
 def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85):
@@ -90,13 +99,34 @@ def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85):
     for a, b, _ in report['near_duplicates']: union(a, b)
     components = defaultdict(list)
     for i in range(len(rows)): components[find(i)].append(i)
-    groups = list(components.values()); random.Random(seed).shuffle(groups)
-    groups.sort(key=len, reverse=True)
-    partitions = [[], [], []]
-    for group in groups:
-        idx = max(range(3), key=lambda k: ratios[k]*len(rows)-len(partitions[k]))
-        partitions[idx].extend(group)
-    return dict(zip(('train', 'validation', 'test'), partitions))
+    groups = list(components.values())
+    totals = Counter(r['label'] for r in rows)
+    if set(totals) != {0, 1} or min(totals.values()) < 3:
+        raise ValueError('both classes need at least three examples for stratified splitting')
+    best = None
+    for attempt in range(24):
+        ordered = groups.copy(); random.Random(seed + attempt).shuffle(ordered)
+        ordered.sort(key=len, reverse=True)
+        partitions = [[], [], []]; counts = [Counter() for _ in ratios]
+        remaining = Counter(c for group in ordered for c in {rows[i]['label'] for i in group})
+        for group in ordered:
+            gc = Counter(rows[i]['label'] for i in group)
+            eligible = set(range(3))
+            for c in gc:
+                missing = {k for k in range(3) if not counts[k][c]}
+                if remaining[c] <= len(missing) and missing:
+                    eligible &= missing
+            if not eligible: break
+            def cost(k):
+                return sum(((counts[k][c]+gc[c]-ratios[k]*totals[c]) / totals[c])**2 - ((counts[k][c]-ratios[k]*totals[c]) / totals[c])**2 for c in (0, 1))
+            idx = min(sorted(eligible), key=cost)
+            partitions[idx].extend(group); counts[idx].update(gc)
+            remaining.subtract(gc.keys())
+        if sum(map(len, partitions)) == len(rows) and all(all(c[k] for k in (0, 1)) for c in counts):
+            error = sum(((counts[k][c]-ratios[k]*totals[c])/totals[c])**2 for k in range(3) for c in (0,1))
+            if best is None or error < best[0]: best = (error, partitions)
+    if best is None: raise ValueError('cannot establish both classes in every partition with detected groups; review group sizes or seed')
+    return dict(zip(('train', 'validation', 'test'), best[1]))
 
 
 def leakage(rows, partitions, threshold=.85):
