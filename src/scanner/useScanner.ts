@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Classifier, Prediction } from "../types";
 import { loadClassifier } from "./engine";
 import { motionScope } from "../ui/motion";
+import { analyzeUrls, type UrlAnalysis } from "./urlIntelligence";
 
 export const EXAMPLES = {
   "ex-spam": [
@@ -25,6 +26,7 @@ export interface ScanState {
   result: Prediction | null;
   snapshot: [string, string];
   sequence: number;
+  urlAnalysis: UrlAnalysis | null;
 }
 const idle: ScanState = {
   phase: "idle",
@@ -34,6 +36,7 @@ const idle: ScanState = {
   result: null,
   snapshot: ["", ""],
   sequence: 0,
+  urlAnalysis: null,
 };
 export function useScanner(
   reduced: boolean,
@@ -59,12 +62,16 @@ export function useScanner(
     (s = subject, b = body) => {
       if (busy.current) return;
       clearWork();
+      let urlAnalysis: UrlAnalysis;
+      try { urlAnalysis = analyzeUrls(s, b); }
+      catch { urlAnalysis = { urls: [], truncated: false, unavailable: true }; }
       const hide = (error = "", message = idle.message) =>
         setState((prev) => ({
           ...idle,
           reset: true,
           error,
           message,
+          urlAnalysis: s.trim() || b.trim() ? urlAnalysis : null,
           sequence: prev.sequence + 1,
         }));
       if (!classifier)
@@ -88,6 +95,7 @@ export function useScanner(
           phase: "result",
           result,
           snapshot: [s, b],
+          urlAnalysis,
           error: "",
           sequence: prev.sequence + 1,
         }));
@@ -96,6 +104,7 @@ export function useScanner(
       setState((prev) => ({
         ...prev,
         phase: "scanning",
+        urlAnalysis: null,
         error: "",
         message: "Cleaning the text...",
       }));

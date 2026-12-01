@@ -64,6 +64,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("React lifecycle parity", () => {
+  it("keeps URL findings independent on model errors and replaces them on rescan and clear", () => {
+    mount(true);
+    predict.mockImplementationOnce(() => { throw new Error("invalid prediction"); });
+    act(() => scan.check("", "https://first.invalid/"));
+    expect(scan.state.error).toContain("could not be completed");
+    expect(document.querySelector(".url-intelligence")?.textContent).toContain("first.invalid");
+    act(() => scan.check("", "https://second.invalid/"));
+    expect(document.querySelector(".url-intelligence")?.textContent).not.toContain("first.invalid");
+    expect(document.querySelector(".url-intelligence")?.textContent).toContain("second.invalid");
+    expect(document.querySelector(".url-intelligence a")).toBeNull();
+    act(() => scan.clear());
+    expect(document.querySelector(".url-intelligence")).toBeNull();
+  });
   it("does not duplicate scans under StrictMode or repeated keyboard events", () => {
     mount();
     act(() => scan.check("", "prize"));

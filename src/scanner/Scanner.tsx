@@ -1,5 +1,6 @@
 import { Results, EmptyResult } from "./Results";
 import { useScanner, EXAMPLES } from "./useScanner";
+import { UrlIntelligence } from "./UrlFindings";
 export type ScanController = ReturnType<typeof useScanner>;
 function WindowHeader({
   output = false,
@@ -151,6 +152,7 @@ export function Scanner({ scan }: { scan: ScanController }) {
           ) : (
             <EmptyResult />
           )}
+          {state.urlAnalysis && <UrlIntelligence analysis={state.urlAnalysis} />}
         </div>
       </div>
     </section>

@@ -1,0 +1,12 @@
+.url-intelligence { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); animation:rise .45s ease both; min-width:0; }
+.url-intelligence h3 { margin:0 0 8px; }
+.url-intelligence p { color:var(--muted); font-size:13px; line-height:1.5; }
+.url-list { list-style:none; padding:0; margin:12px 0; display:grid; gap:10px; }
+.url-list > li { min-width:0; border:1px solid var(--line); border-radius:8px; padding:12px; background:rgba(255,255,255,.025); }
+.url-heading { display:flex; align-items:center; gap:10px; }
+.url-severity { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:#d4c4b9; }
+.url-severity.attention { color:#ff9b73; } .url-severity.notice { color:#edc77e; }
+.url-text { display:block; overflow-wrap:anywhere; white-space:pre-wrap; margin:8px 0; font-size:12px; }
+.url-intelligence summary { cursor:pointer; color:var(--accent); font-size:13px; transition:opacity .2s ease; }
+.url-intelligence summary:hover { opacity:.75; } .url-intelligence details ul { padding-left:20px; font-size:13px; line-height:1.5; }
+@media (prefers-reduced-motion: reduce) { .url-intelligence { animation:none; } .url-intelligence summary { transition:none; } }
