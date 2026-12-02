@@ -1,0 +1,20 @@
+# Phase 4B verification
+
+Header Intelligence and Social Engineering are separate local, rule-based analyses. They do not alter or combine with the production ML verdict or URL findings. No external verification, network lookup, API or dataset is used. Results are indicators, not proof that a sender or message is malicious or safe.
+
+## Scope and limitations
+
+Header analysis accepts a leading block of raw headers in the email body, unfolds continuation lines and inspects From, Reply-To, Return-Path and Authentication-Results. It flags different reply addresses/domains, return-path domain differences, duplicate or malformed address fields and a small set of display-name/brand mismatches. It reports SPF, DKIM and DMARC tokens found in Authentication-Results. All header content, including claimed authentication, is untrusted; no signature, DNS, provenance or authenticity is verified. Forwarders and mailing services can legitimately use different addresses or domains. Brand-domain lists are incomplete and cannot establish ownership. Address parsing is intentionally limited and does not fully implement RFC mailbox syntax, MIME encoded words, comments, multiple mailboxes or internationalized addresses; pasted headers can be incomplete or forged. Ordinary body text is not treated as a header block unless it starts with header-shaped lines. Header analysis examines up to 100,000 characters and 200 header lines and reports applicable truncation.
+
+Social engineering rules inspect the subject and body for selected urgency, account threats, credential/OTP requests, payment, reward, authority, secrecy and sensitive-information expressions. Each finding gives matched text, severity, explanation and a limitation. The patterns are English-oriented and incomplete; quoting, warnings, legitimate messages and training examples can trigger them. A lack of findings is not a safety verdict. Social analysis examines the first 100,000 characters and discloses truncation. Neither module performs a combined threat score. Raw pasted text stays in the browser; evidence is rendered as React text.
+
+## Verification
+
+- `npm.cmd test` with `HAMMER_PYTHON` set to the project `.venv` interpreter: 14 Node tests and 22 Vitest tests passed, no skips. Synthetic tests cover folded headers, mismatched identities, claimed authentication, malformed/duplicate fields, no headers, legitimate and quoted language, multiple social patterns, model errors, rescan and input limits.
+- `npm.cmd run build`: TypeScript and production build passed. The existing classic model scripts produce Vite informational notices and remain separate assets.
+- `node tests/phase4b-browser.cjs`: passed at widths 360, 390, 768, 1024 and 1440 in headless Chromium with reduced motion. Checks cover header and social results, unverified-authentication messaging, URL coexistence, Tab/Enter expansion, clearing and rescanning, no horizontal overflow and zero requests during analysis. It also checks that the new panel uses its entrance animation in normal motion and disables it under reduced motion.
+- `node tests/phase4a-browser.cjs`: passed at all five widths, including its URL, keyboard, clear/rescan and network checks. A normal-motion hammer replay check passed for Enter and Space; its observed frame intervals are not a cross-device performance guarantee.
+- `npm.cmd run test:browser`: the full legacy browser regression passed 414 checks with no failures or errors, including normal/reduced motion, responsive layouts, hammer replay and original screenshot/geometry comparisons. Output was written to a fresh temporary directory.
+- Production model and classifier Git blob hashes remain `42a84e4c479e2d611a877571f394b857c6d542c9` and `fac1ccc3e28b8924123ae5fa79d22126f7ac0280`, respectively, matching the pre-Phase-4A baseline. The original classifier threshold remains unchanged.
+
+The original visual parity comparison hides the new Phase 4A and Phase 4B sections only during its baseline screenshot capture, restoring them immediately afterwards; the independent browser checks above exercise their actual rendering. Prior verification evidence is not overwritten.

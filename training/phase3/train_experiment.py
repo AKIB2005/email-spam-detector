@@ -12,6 +12,7 @@ import sklearn
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
 from sklearn.naive_bayes import ComplementNB, MultinomialNB
 from sklearn.pipeline import FeatureUnion
 from sklearn.svm import LinearSVC
@@ -65,39 +66,45 @@ def run(rows, config):
     strengths=config.get('strengths',[.1, 1.])
     calibration=config.get('calibration','sigmoid')
     if calibration not in ('sigmoid','isotonic'): raise ValueError('invalid calibration')
-    parts=pipeline.split(rows,seed)
+    ratios=tuple(config.get('ratios', [.6,.1,.1,.1,.1]))
+    parts=pipeline.split(rows,seed,ratios=ratios,names=('train','selection','calibration','threshold','test'))
     if pipeline.leakage(rows,parts): raise ValueError('detected data leakage')
     texts=[(lambda r: r['subject']+' '+r['body'])(prepare(row['subject'],row['text'])) for row in rows]
-    y=np.array([row['label'] for row in rows]); train=parts['train']; val=parts['validation']; test=parts['test']
-    if calibration=='isotonic' and (len(val)<100 or min(np.bincount(y[val], minlength=2))<20):
-        raise ValueError('isotonic requires at least 100 validation samples and 20 per class')
+    y=np.array([row['label'] for row in rows]); train=parts['train']; val=parts['selection']; cal_indices=parts['calibration']; threshold_indices=parts['threshold']; test=parts['test']
+    if calibration=='isotonic' and (len(cal_indices)<100 or min(np.bincount(y[cal_indices], minlength=2))<20):
+        raise ValueError('isotonic requires at least 100 calibration samples and 20 per class')
     results=[]; fitted=[]
     for mode in modes:
         vec=features(mode); xtrain=vec.fit_transform([texts[i] for i in train]); xval=vec.transform([texts[i] for i in val])
         for name,strength in itertools.product(names,strengths):
             clf=model(name,seed,strength); started=time.perf_counter(); clf.fit(xtrain,y[train]); elapsed=time.perf_counter()-started
             raw=clf.decision_function(xval) if hasattr(clf,'decision_function') else clf.predict_log_proba(xval)[:,1]-clf.predict_log_proba(xval)[:,0]
-            if calibration=='sigmoid':
-                cal=LogisticRegression(random_state=seed).fit(np.asarray(raw).reshape(-1,1),y[val]); probabilities=cal.predict_proba(np.asarray(raw).reshape(-1,1))[:,1]
-            else:
-                cal=IsotonicRegression(out_of_bounds='clip').fit(raw,y[val]); probabilities=cal.predict(raw)
-            threshold=threshold_for(y[val],probabilities,max_fpr)
-            met=metrics(y[val],probabilities,threshold)
-            item={'model':name,'features':mode,'strength':strength,'threshold':threshold,'validation':met,'training_seconds':elapsed,'model_bytes':len(pickle.dumps((vec,clf,cal))),'validation_unknown_rows':int(sum(xval.getnnz(axis=1)==0))}
-            results.append(item); fitted.append((vec,clf,cal,item))
+            item={'model':name,'features':mode,'strength':strength,'selection_average_precision':float(average_precision_score(y[val],raw)),'training_seconds':elapsed,'selection_unknown_rows':int(sum(xval.getnnz(axis=1)==0))}
+            results.append(item); fitted.append((vec,clf,item))
     if not fitted: raise ValueError('no candidates')
-    # Validation policy: maximize recall subject to FPR constraint, then macro F1.
-    best=max(fitted,key=lambda x:(x[3]['validation']['recall'] or 0,x[3]['validation']['macro_f1'] or 0))
-    vec,clf,cal,winner=best; xtest=vec.transform([texts[i] for i in test]); started=time.perf_counter()
+    # Candidate selection uses only threshold-independent average precision.
+    vec,clf,winner=max(fitted,key=lambda x:x[2]['selection_average_precision'])
+    def score(x):
+        return clf.decision_function(x) if hasattr(clf,'decision_function') else clf.predict_log_proba(x)[:,1]-clf.predict_log_proba(x)[:,0]
+    xcal=vec.transform([texts[i] for i in cal_indices]); raw_cal=score(xcal)
+    if calibration=='sigmoid':
+        cal=LogisticRegression(random_state=seed).fit(np.asarray(raw_cal).reshape(-1,1),y[cal_indices])
+        predict=lambda raw:cal.predict_proba(np.asarray(raw).reshape(-1,1))[:,1]
+    else:
+        cal=IsotonicRegression(out_of_bounds='clip').fit(raw_cal,y[cal_indices])
+        predict=cal.predict
+    xthreshold=vec.transform([texts[i] for i in threshold_indices]); threshold_probs=predict(score(xthreshold))
+    threshold=threshold_for(y[threshold_indices],threshold_probs,max_fpr)
+    xtest=vec.transform([texts[i] for i in test]); started=time.perf_counter()
     raw=clf.decision_function(xtest) if hasattr(clf,'decision_function') else clf.predict_log_proba(xtest)[:,1]-clf.predict_log_proba(xtest)[:,0]
-    probs=cal.predict_proba(np.asarray(raw).reshape(-1,1))[:,1] if calibration=='sigmoid' else cal.predict(raw)
+    probs=predict(raw)
     latency=(time.perf_counter()-started)/len(test)
     unknown=xtest.getnnz(axis=1)==0
-    return {'synthetic_only':True,'seed':seed,'config':{'models':names,'features':modes,'strengths':strengths,'calibration':calibration,'max_fpr':max_fpr},'runtime':{'python':platform.python_version(),'scikit_learn':sklearn.__version__,'numpy':np.__version__},'split_sizes':{k:len(v) for k,v in parts.items()},'calibration':calibration,'validation_candidates':results,
-            'selected':{'model':winner['model'],'features':winner['features'],'strength':winner['strength'],'threshold':winner['threshold'],'test':metrics(y[test],probs,winner['threshold']),
+    return {'synthetic_only':True,'seed':seed,'config':{'models':names,'features':modes,'strengths':strengths,'calibration':calibration,'max_fpr':max_fpr,'ratios':ratios},'runtime':{'python':platform.python_version(),'scikit_learn':sklearn.__version__,'numpy':np.__version__},'split_sizes':{k:len(v) for k,v in parts.items()},'calibration':calibration,'validation_candidates':results,
+            'selected':{'model':winner['model'],'features':winner['features'],'strength':winner['strength'],'threshold':threshold,'model_bytes':len(pickle.dumps((vec,clf,cal))),'test':metrics(y[test],probs,threshold),
                         'test_seconds_per_item':latency,'unknown_test_rows':int(sum(unknown)),
-                        'inconclusive_test_rows':int(sum(unknown | (abs(probs-winner['threshold'])<.1)))},
-            'caveat':'Synthetic verification only. Validation is reused for calibration, threshold and selection; test remains untouched until winner selection. Inconclusive margin is illustrative and unvalidated.'}
+                        'inconclusive_test_rows':int(sum(unknown | (abs(probs-threshold)<.1)))},
+            'caveat':'Synthetic verification only. Selection, calibration, threshold and test are group-disjoint; inconclusive margin is illustrative and unvalidated.'}
 
 
 def main():

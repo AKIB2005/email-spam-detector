@@ -7,3 +7,5 @@ training/data/*.csv
 node_modules/
 dist/
 *.tsbuildinfo
+training/phase3/data/
+training/phase3/artifacts/

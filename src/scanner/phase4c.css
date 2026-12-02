@@ -1,0 +1,8 @@
+.local-evidence { margin-top:18px; color:var(--muted); font-size:13px; }
+.local-evidence summary { cursor:pointer; color:var(--accent); }
+.local-evidence p { line-height:1.5; }
+.local-evidence input[type=file] { display:block; max-width:100%; width:100%; font-size:12px; padding:8px; }
+.phase4c-results { min-width:0; }
+.phase4c-results h4 { margin:18px 0 8px; }
+.attachment-names { color:var(--muted); font-size:13px; overflow-wrap:anywhere; padding-left:20px; }
+.local-evidence summary:focus-visible, .phase4c-results summary:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }

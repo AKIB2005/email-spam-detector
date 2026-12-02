@@ -77,8 +77,10 @@ def audit(rows, threshold=.85):
             'conflicting_exact': [g for g in groups if len({rows[i]['label'] for i in g}) > 1], 'near_duplicates': near, 'candidate_comparisons': comparisons}
 
 
-def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85):
-    if len(ratios) != 3 or any(x <= 0 for x in ratios) or not math.isclose(sum(ratios), 1): raise ValueError('invalid split ratios')
+def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85, names=None):
+    if names is None:
+        names = ('train', 'validation', 'test')
+    if len(ratios) != len(names) or len(ratios) < 2 or len(set(names)) != len(names) or any(x <= 0 for x in ratios) or not math.isclose(sum(ratios), 1): raise ValueError('invalid split ratios or names')
     # Connected components join source groups and duplicate/near-duplicate links.
     parent = list(range(len(rows)))
     def find(x):
@@ -101,19 +103,19 @@ def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85):
     for i in range(len(rows)): components[find(i)].append(i)
     groups = list(components.values())
     totals = Counter(r['label'] for r in rows)
-    if set(totals) != {0, 1} or min(totals.values()) < 3:
-        raise ValueError('both classes need at least three examples for stratified splitting')
+    if set(totals) != {0, 1} or min(totals.values()) < len(ratios):
+        raise ValueError('both classes need at least one example per partition')
     best = None
     for attempt in range(24):
         ordered = groups.copy(); random.Random(seed + attempt).shuffle(ordered)
         ordered.sort(key=len, reverse=True)
-        partitions = [[], [], []]; counts = [Counter() for _ in ratios]
+        partitions = [[] for _ in ratios]; counts = [Counter() for _ in ratios]
         remaining = Counter(c for group in ordered for c in {rows[i]['label'] for i in group})
         for group in ordered:
             gc = Counter(rows[i]['label'] for i in group)
-            eligible = set(range(3))
+            eligible = set(range(len(ratios)))
             for c in gc:
-                missing = {k for k in range(3) if not counts[k][c]}
+                missing = {k for k in range(len(ratios)) if not counts[k][c]}
                 if remaining[c] <= len(missing) and missing:
                     eligible &= missing
             if not eligible: break
@@ -123,10 +125,10 @@ def split(rows, seed=42, ratios=(.7, .15, .15), near_threshold=.85):
             partitions[idx].extend(group); counts[idx].update(gc)
             remaining.subtract(gc.keys())
         if sum(map(len, partitions)) == len(rows) and all(all(c[k] for k in (0, 1)) for c in counts):
-            error = sum(((counts[k][c]-ratios[k]*totals[c])/totals[c])**2 for k in range(3) for c in (0,1))
+            error = sum(((counts[k][c]-ratios[k]*totals[c])/totals[c])**2 for k in range(len(ratios)) for c in (0,1))
             if best is None or error < best[0]: best = (error, partitions)
     if best is None: raise ValueError('cannot establish both classes in every partition with detected groups; review group sizes or seed')
-    return dict(zip(('train', 'validation', 'test'), best[1]))
+    return dict(zip(names, best[1]))
 
 
 def leakage(rows, partitions, threshold=.85):

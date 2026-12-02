@@ -1,0 +1,6 @@
+.phase4b-intelligence { margin-top:24px; padding-top:18px; border-top:1px solid var(--line); animation:rise .45s ease both; min-width:0; }
+.phase4b-intelligence h3 { margin:0 0 8px; }
+.phase4b-intelligence p { color:var(--muted); font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
+.phase4b-intelligence summary { cursor:pointer; color:var(--accent); font-size:13px; transition:opacity .2s ease; }
+.phase4b-intelligence summary:hover { opacity:.75; }
+@media (prefers-reduced-motion: reduce) { .phase4b-intelligence { animation:none; } .phase4b-intelligence summary { transition:none; } }

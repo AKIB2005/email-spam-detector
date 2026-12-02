@@ -112,11 +112,14 @@ async function freeze(page, state) {
   }, state);
 }
 async function screenshot(page, prefix, state) {
-  // The Phase 4A panel is tested separately. Hide it only during the legacy
+  // Phase 4 intelligence and evidence controls are tested separately. Hide them during the legacy
   // screenshot and geometry capture so every pre-existing pixel and animation
   // comparison still applies to the original result region.
-  const hideUrlPanel = prefix.startsWith('current-') && state === 'result';
-  if (hideUrlPanel) await page.locator('.url-intelligence').evaluateAll(nodes => nodes.forEach(node => { node.dataset.parityDisplay = node.style.display; node.style.display = 'none'; }));
+  const hideUrlPanel = prefix.startsWith('current-');
+  if (hideUrlPanel) await page.locator('.url-intelligence, .phase4b-intelligence, .local-evidence, .phase4c-results').evaluateAll(nodes => nodes.forEach(node => { node.dataset.parityDisplay = node.style.display; node.style.display = 'none'; }));
+  // Rebuild masked compositor layers after shrinking cards for legacy-only capture.
+  // Apply identically to both versions, then restore the canonical animation frame below.
+  await page.evaluate(() => { const display = document.body.style.display; document.body.style.display = 'none'; void document.body.offsetHeight; document.body.style.display = display; });
   await page.mouse.move(0, 0);
   if (state !== "idle")
     await page
@@ -224,7 +227,7 @@ async function screenshot(page, prefix, state) {
     height: bytes.readUInt32BE(20),
     sha256: hash(bytes),
   });
-  if (hideUrlPanel) await page.locator('.url-intelligence').evaluateAll(nodes => nodes.forEach(node => { node.style.display = node.dataset.parityDisplay || ''; delete node.dataset.parityDisplay; }));
+  if (hideUrlPanel) await page.locator('.url-intelligence, .phase4b-intelligence, .local-evidence, .phase4c-results').evaluateAll(nodes => nodes.forEach(node => { node.style.display = node.dataset.parityDisplay || ''; delete node.dataset.parityDisplay; }));
 }
 async function layout(page, prefix) {
   const state = await page.evaluate(() => ({

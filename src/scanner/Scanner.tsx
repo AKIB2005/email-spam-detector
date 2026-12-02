@@ -1,6 +1,9 @@
 import { Results, EmptyResult } from "./Results";
 import { useScanner, EXAMPLES } from "./useScanner";
 import { UrlIntelligence } from "./UrlFindings";
+import { IntelligenceSection } from "./IntelligenceSection";
+import { ContentPanels } from "./ContentPanels";
+import "./phase4c.css";
 export type ScanController = ReturnType<typeof useScanner>;
 function WindowHeader({
   output = false,
@@ -106,7 +109,7 @@ export function Scanner({ scan }: { scan: ScanController }) {
               className="primary"
               id="check"
               type="button"
-              disabled={busy}
+              disabled={busy || scan.evidence.decoding}
               onClick={() => check()}
             >
               {busy ? "Scanning..." : "Check email"}
@@ -115,6 +118,15 @@ export function Scanner({ scan }: { scan: ScanController }) {
               Clear
             </button>
           </div>
+          <details className="local-evidence">
+            <summary>Local attachment and QR checks</summary>
+            <p id="local-limits">Attachments: metadata only, first 20 files. QR: one PNG, up to 2 MB, 2048 pixels per side and 4 million pixels. Nothing is uploaded. Press Check email after selection.</p>
+            <label htmlFor="attachments">Attachment metadata</label>
+            <input key={`files-${scan.evidence.revision}`} id="attachments" type="file" multiple disabled={busy} aria-describedby="local-limits" onChange={e => scan.evidence.setFiles(Array.from(e.target.files ?? []).slice(0, 21).map(({ name, size, type }) => ({ name, size, type })))} />
+            <label htmlFor="qr-image">QR image (PNG)</label>
+            <input key={`qr-${scan.evidence.revision}`} id="qr-image" type="file" accept="image/png" disabled={busy} aria-describedby="local-limits" onChange={e => { void scan.evidence.selectQr(e.target.files?.[0]); }} />
+            <p role="status">{scan.evidence.decoding ? "Decoding QR locally..." : scan.evidence.status}</p>
+          </details>
           <div
             id="error"
             role="alert"
@@ -153,6 +165,9 @@ export function Scanner({ scan }: { scan: ScanController }) {
             <EmptyResult />
           )}
           {state.urlAnalysis && <UrlIntelligence analysis={state.urlAnalysis} />}
+          {state.headerAnalysis && <IntelligenceSection title="Header Intelligence" analysis={state.headerAnalysis} empty={state.headerAnalysis.available ? "No listed header indicators found." : "Email headers unavailable. Paste raw headers at the beginning of the email body."} header />}
+          {state.socialAnalysis && <IntelligenceSection title="Social Engineering" analysis={state.socialAnalysis} empty="No listed language indicators found." />}
+          {state.content && <ContentPanels content={state.content} />}
         </div>
       </div>
     </section>

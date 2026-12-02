@@ -9,9 +9,11 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/phase1.test.cjs && vitest run",
     "test:browser": "node tests/phase2-browser.cjs",
-    "test:phase1-browser": "node tests/browser-verification.cjs"
+    "test:phase1-browser": "node tests/browser-verification.cjs",
+    "test:phase4c-browser": "node tests/phase4c-browser.cjs"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

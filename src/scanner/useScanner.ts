@@ -3,6 +3,10 @@ import type { Classifier, Prediction } from "../types";
 import { loadClassifier } from "./engine";
 import { motionScope } from "../ui/motion";
 import { analyzeUrls, type UrlAnalysis } from "./urlIntelligence";
+import { analyzeHeaders, type HeaderAnalysis } from "./headerIntelligence";
+import { analyzeSocial, type SocialAnalysis } from "./socialIntelligence";
+import { analyzeHtml, analyzeAttachments, type ContentAnalysis, type AttachmentMetadata } from "./contentIntelligence";
+import { useLocalEvidence } from "./useLocalEvidence";
 
 export const EXAMPLES = {
   "ex-spam": [
@@ -27,6 +31,9 @@ export interface ScanState {
   snapshot: [string, string];
   sequence: number;
   urlAnalysis: UrlAnalysis | null;
+  headerAnalysis: HeaderAnalysis | null;
+  socialAnalysis: SocialAnalysis | null;
+  content: { html: ContentAnalysis; attachments: ContentAnalysis; files: AttachmentMetadata[]; qr: string; qrUrls: UrlAnalysis } | null;
 }
 const idle: ScanState = {
   phase: "idle",
@@ -37,11 +44,15 @@ const idle: ScanState = {
   snapshot: ["", ""],
   sequence: 0,
   urlAnalysis: null,
+  headerAnalysis: null,
+  socialAnalysis: null,
+  content: null,
 };
 export function useScanner(
   reduced: boolean,
   classifier: Classifier | null = loadClassifier(),
 ) {
+  const evidence = useLocalEvidence();
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [state, setState] = useState<ScanState>(idle);
@@ -60,11 +71,18 @@ export function useScanner(
   );
   const check = useCallback(
     (s = subject, b = body) => {
-      if (busy.current) return;
+      if (busy.current || evidence.decoding) return;
       clearWork();
       let urlAnalysis: UrlAnalysis;
       try { urlAnalysis = analyzeUrls(s, b); }
       catch { urlAnalysis = { urls: [], truncated: false, unavailable: true }; }
+      let headerAnalysis: HeaderAnalysis, socialAnalysis: SocialAnalysis;
+      try { headerAnalysis = analyzeHeaders(b); } catch { headerAnalysis = { available: false, findings: [], truncated: false, unavailable: true }; }
+      try { socialAnalysis = analyzeSocial(s, b); } catch { socialAnalysis = { findings: [], truncated: false, unavailable: true }; }
+      let html: ContentAnalysis;
+      try { html = analyzeHtml(b); } catch { html = { findings: [], truncated: false, unavailable: true, urls: { urls: [], truncated: false, unavailable: true } }; }
+      const content = { html, attachments: analyzeAttachments(evidence.files), files: evidence.files.slice(0, 20), qr: evidence.qr, qrUrls: analyzeUrls("", evidence.qr) };
+      const hasEvidence = !!(s.trim() || b.trim() || evidence.files.length || evidence.qr);
       const hide = (error = "", message = idle.message) =>
         setState((prev) => ({
           ...idle,
@@ -72,6 +90,9 @@ export function useScanner(
           error,
           message,
           urlAnalysis: s.trim() || b.trim() ? urlAnalysis : null,
+          headerAnalysis: s.trim() || b.trim() ? headerAnalysis : null,
+          socialAnalysis: s.trim() || b.trim() ? socialAnalysis : null,
+          content: hasEvidence ? content : null,
           sequence: prev.sequence + 1,
         }));
       if (!classifier)
@@ -86,7 +107,7 @@ export function useScanner(
           "The scan could not be completed. Please check the model and input.",
         );
       }
-      if (!result) return hide("Enter a subject or some email text first.");
+      if (!result) return evidence.files.length || evidence.qr ? hide("", "Classifier inconclusive — no email text supplied. Local evidence is shown separately.") : hide("Enter a subject or some email text first.");
       if (result.label === "inconclusive")
         return hide("", "Inconclusive — " + result.reason);
       const show = () =>
@@ -96,6 +117,9 @@ export function useScanner(
           result,
           snapshot: [s, b],
           urlAnalysis,
+          headerAnalysis,
+          socialAnalysis,
+          content,
           error: "",
           sequence: prev.sequence + 1,
         }));
@@ -105,6 +129,9 @@ export function useScanner(
         ...prev,
         phase: "scanning",
         urlAnalysis: null,
+        headerAnalysis: null,
+        socialAnalysis: null,
+        content: null,
         error: "",
         message: "Cleaning the text...",
       }));
@@ -123,7 +150,7 @@ export function useScanner(
         show();
       }, 2000);
     },
-    [body, subject, classifier, reduced, clearWork],
+    [body, subject, classifier, reduced, clearWork, evidence.decoding, evidence.files, evidence.qr],
   );
   const latest = useRef(check);
   latest.current = check;
@@ -137,6 +164,7 @@ export function useScanner(
   const clear = useCallback(() => {
     if (busy.current) return;
     clearWork();
+    evidence.clearEvidence();
     setSubject("");
     setBody("");
     setState((prev) => ({ ...idle, reset: true, sequence: prev.sequence + 1 }));
@@ -158,5 +186,6 @@ export function useScanner(
     clear,
     example,
     reduced,
+    evidence,
   };
 }

@@ -64,6 +64,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 describe("React lifecycle parity", () => {
+  it("retains independent header and social findings on model error and replaces them on rescan", () => {
+    mount(true);
+    predict.mockImplementationOnce(() => { throw new Error("invalid prediction"); });
+    act(() => scan.check("", "From: test@example.invalid\nReply-To: other@example.invalid\n\nPlease send your password."));
+    expect(scan.state.error).toContain("could not be completed");
+    expect(document.querySelector('[aria-label="Header Intelligence"]')?.textContent).toContain("different address");
+    expect(document.querySelector('[aria-label="Social Engineering"]')?.textContent).toContain("password");
+    act(() => scan.check("", "Meeting tomorrow"));
+    expect(document.querySelector('[aria-label="Header Intelligence"]')?.textContent).toContain("headers unavailable");
+    expect(document.querySelector('[aria-label="Social Engineering"]')?.textContent).not.toContain("password");
+    act(() => scan.clear());
+    expect(document.querySelector('[aria-label="Header Intelligence"]')).toBeNull();
+  });
   it("keeps URL findings independent on model errors and replaces them on rescan and clear", () => {
     mount(true);
     predict.mockImplementationOnce(() => { throw new Error("invalid prediction"); });
@@ -224,6 +237,26 @@ describe("React lifecycle parity", () => {
     expect(document.querySelectorAll(".ember")).toHaveLength(0);
     expect(vi.getTimerCount()).toBe(0);
     root = createRoot(document.getElementById("test-root")!);
+  });
+  it("snapshots attachment metadata separately from classifier inputs and clears it", () => {
+    mount();
+    act(() => scan.evidence.setFiles([{ name: "invoice.pdf.exe", size: 44, type: "" }]));
+    act(() => scan.check("", "meeting tomorrow"));
+    expect(predict).toHaveBeenLastCalledWith("", "meeting tomorrow");
+    act(() => vi.advanceTimersByTime(2000));
+    expect(scan.state.content?.attachments.findings[0]?.code).toBe("active-file");
+    act(() => scan.evidence.setFiles([]));
+    expect(scan.state.content?.files).toHaveLength(1);
+    act(() => scan.clear());
+    expect(scan.state.content).toBeNull(); expect(scan.evidence.files).toEqual([]);
+  });
+  it("shows metadata-only evidence without inventing a classifier verdict", () => {
+    mount(true); predict.mockReturnValueOnce(null);
+    act(() => scan.evidence.setFiles([{ name: "file.zip", size: 10, type: "" }]));
+    act(() => scan.check("", ""));
+    expect(scan.state.result).toBeNull(); expect(scan.state.error).toBe("");
+    expect(scan.state.message).toContain("no email text");
+    expect(scan.state.content?.attachments.findings[0]?.code).toBe("archive");
   });
   it("preserves every CSS rule, keyframe, delay and breakpoint from the approved reference", () => {
     const baseline = readFileSync("tests/reference/phase1.html", "utf8");
