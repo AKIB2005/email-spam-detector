@@ -9,6 +9,8 @@ function HammerView() {
   const swing = () => {
     const el = forge.current;
     if (el) {
+      // Finish an active strike; replay from the matching resting pose without snapping.
+      if (el.querySelector(".hammer")?.getAnimations().some(a => a.playState === "running")) return;
       el.classList.remove("play");
       void el.offsetWidth;
       el.classList.add("play");
@@ -33,33 +35,33 @@ function HammerView() {
       <div className="plate">
         <span>{"HAMMER"}</span>
       </div>
-      <svg className="hammer" viewBox="0 0 80 130" aria-hidden="true">
+      <svg className="hammer" viewBox="0 0 80 130" aria-hidden="true" data-pivot-x="40" data-pivot-y="12" data-face-y="129">
         <defs>
-          <linearGradient id="hd" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#8a8480"></stop>
-            <stop offset="1" stopColor="#3a3532"></stop>
+          <linearGradient id="hd" x1="0" y1="0" x2="0.8" y2="1">
+            <stop offset="0" stopColor="#514d49" />
+            <stop offset=".22" stopColor="#aaa6a0" />
+            <stop offset=".38" stopColor="#77736e" />
+            <stop offset=".78" stopColor="#494642" />
+            <stop offset="1" stopColor="#272522" />
           </linearGradient>
+          <linearGradient id="handle" x1="0" x2="1">
+            <stop offset="0" stopColor="#4f2e1a" />
+            <stop offset=".4" stopColor="#96623b" />
+            <stop offset=".7" stopColor="#7a4a2a" />
+            <stop offset="1" stopColor="#4f301d" />
+          </linearGradient>
+          <pattern id="grain" width="6" height="19" patternUnits="userSpaceOnUse">
+            <path d="M2 0Q0 9 2 19M5 4L4 14" fill="none" stroke="#28190e" strokeWidth=".65" opacity=".28" />
+          </pattern>
         </defs>
-        <rect x="34" y="0" width="12" height="100" rx="5" fill="#7a4a2a"></rect>
-        <rect
-          x="1"
-          y="86"
-          width="78"
-          height="43"
-          rx="8"
-          fill="url(#hd)"
-          stroke="#1a1716"
-          strokeWidth="2"
-        ></rect>
-        <rect
-          x="7"
-          y="92"
-          width="66"
-          height="5"
-          rx="2.5"
-          fill="#fff"
-          opacity=".18"
-        ></rect>
+        <rect x="34" y="0" width="12" height="100" rx="5" fill="url(#handle)" />
+        <rect x="35" y="3" width="10" height="94" rx="4" fill="url(#grain)" />
+        <path d="M36 6v70" stroke="#d8a574" strokeWidth=".7" opacity=".3" />
+        <rect x="31" y="79" width="18" height="12" rx="2" fill="#4a4540" stroke="#292623" />
+        <rect className="hammer-head" x="2" y="86" width="76" height="42" rx="7" fill="url(#hd)" stroke="#211e1b" strokeWidth="2" />
+        <path d="M10 89H70Q75 89 75 95" fill="none" stroke="#e7e2da" strokeWidth="1.4" opacity=".55" />
+        <path d="M8 121H72" stroke="#1d1b19" strokeWidth="3" opacity=".5" />
+        <path d="M10 126H70" stroke="#b0aaa1" strokeWidth="1" opacity=".45" />
       </svg>
       <div className="ring"></div>
       <i
@@ -85,14 +87,6 @@ function HammerView() {
       <i
         className="spark"
         style={{ "--x": "84px", "--y": "-38px" } as CSSProperties}
-      ></i>
-      <i
-        className="spark"
-        style={{ "--x": "-90px", "--y": "-16px" } as CSSProperties}
-      ></i>
-      <i
-        className="spark"
-        style={{ "--x": "96px", "--y": "-12px" } as CSSProperties}
       ></i>
     </div>
   );

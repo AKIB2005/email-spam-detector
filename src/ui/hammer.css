@@ -1,0 +1,44 @@
+  /* Grip P=(40,12), head envelope half-width=39, bottom=129 in SVG units.
+     Translate by -39*sin(angle): lowest head point stays at
+     contactY - 117*(1-cos(angle)), so only angle=0 reaches the plate.
+     Both the face and impact effects share the actual plate top (height 84px). */
+  @property --strike-angle { syntax:"<angle>"; initial-value:55deg; inherits:false; }
+  @property --strike-blur { syntax:"<length>"; initial-value:0px; inherits:false; }
+  .hammer { position:absolute; z-index:1; left:calc(50% - 40px); top:calc(100% - 84px - 129px); width:80px; height:130px; overflow:visible; transform-origin:40px 12px; transform:translateY(calc(-39px * sin(var(--strike-angle)))) rotate(var(--strike-angle)); filter:drop-shadow(2px 4px 3px #0006) blur(var(--strike-blur)); pointer-events:none; }
+  .ring { position:absolute; z-index:3; left:50%; top:calc(100% - 84px); width:20px; height:20px; margin:-10px; border:2px solid var(--accent); border-radius:50%; opacity:0; }
+  .spark { position:absolute; z-index:3; left:50%; top:calc(100% - 84px); width:3px; height:3px; margin:-1.5px; border-radius:50%; background:#ffd2a8;
+    box-shadow:0 0 4px #ff8a4a; opacity:0; }
+
+  .play .hammer { animation:swing 2.4s linear both, hammerBlur 2.4s linear both; }
+  .play .plate { animation:plate 2.4s linear both; }
+  .play .plate span { animation:lit 2.4s linear both; }
+  .play .ring { animation:ring .48s ease-out .96s both; }
+  .play .spark { animation:spark .5s linear .96s both; }
+  @keyframes swing {
+    0% { --strike-angle:55deg; animation-timing-function:cubic-bezier(.3,0,.3,1); }
+    22% { --strike-angle:78deg; animation-timing-function:cubic-bezier(.65,0,.85,.45); }
+    40% { --strike-angle:0deg; animation-timing-function:cubic-bezier(.15,.65,.35,1); }
+    47% { --strike-angle:16deg; animation-timing-function:cubic-bezier(.6,0,.8,.6); }
+    55% { --strike-angle:3deg; animation-timing-function:cubic-bezier(.2,0,.3,1); }
+    66% { --strike-angle:11deg; animation-timing-function:cubic-bezier(.35,0,.25,1); }
+    100% { --strike-angle:55deg; }
+  }
+  @keyframes hammerBlur { 0%,22%,40%,100% { --strike-blur:0px; } 36% { --strike-blur:.35px; } 39% { --strike-blur:.6px; } }
+  @keyframes plate {
+    0%,40% { transform:none; }
+    41.5% { transform:translateY(2px); }
+    44% { transform:translateY(.35px); }
+    46% { transform:translateY(1px); }
+    49% { transform:translateY(.15px); }
+    53%,100% { transform:none; }
+  }
+  @keyframes ring { 0%{opacity:.65; transform:scale(.25,.12)} 100%{opacity:0; transform:scale(4,.65)} }
+  @keyframes spark { 0%{opacity:0; transform:translate(0,0) scale(1)} 5%{opacity:.9} 55%{opacity:.65; transform:translate(calc(var(--x) * .7),calc(var(--y) * .85)) scale(.65)} 100%{opacity:0; transform:translate(var(--x),calc(var(--y) + 20px)) scale(.2)} }
+
+
+  @keyframes lit {
+    0%,39.5% { opacity:.18; color:var(--accent); text-shadow:none; filter:brightness(1); }
+    40% { opacity:1; color:#ffd9bd; text-shadow:0 0 16px #ff9a4a; filter:brightness(1.2); }
+    46% { opacity:1; color:#f7ad80; text-shadow:0 0 18px #ff7a3a; filter:brightness(1.1); }
+    62%,100% { opacity:1; color:var(--accent); text-shadow:0 0 22px rgba(232,88,43,.7); filter:brightness(1); }
+  }
