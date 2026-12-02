@@ -133,18 +133,8 @@ export function useScanner(
         socialAnalysis: null,
         content: null,
         error: "",
-        message: "Cleaning the text...",
+        message: "Preparing local results...",
       }));
-      [
-        "Cleaning the text...",
-        "Extracting words and phrases...",
-        "Scoring the email...",
-      ].forEach((message, i) => {
-        scope.current.later(
-          () => setState((prev) => ({ ...prev, message })),
-          (i * 2000) / 3,
-        );
-      });
       scope.current.later(() => {
         busy.current = false;
         show();

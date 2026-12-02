@@ -2,11 +2,13 @@
 const { chromium } = require('playwright');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const assert = require('node:assert/strict');
-const output = path.resolve('docs/hammer-enhancement');
+const output = path.resolve(process.env.HAMMER_MOTION_OUTPUT || 'docs/hammer-enhancement');
+if (process.env.HAMMER_MOTION_OUTPUT && fs.existsSync(output)) throw new Error('Choose a fresh hammer evidence directory.');
+fs.mkdirSync(output, { recursive: true });
 const server = http.createServer((req, res) => {
   const match = /^\/(before|after)\/(index\.html|model\.js|spam\.js|assets\/[\w.-]+\.(js|css))$/.exec(req.url);
   if (!match) return res.writeHead(404).end();
-  const file = path.resolve(match[1] === 'before' ? output + '/before-build' : 'dist', match[2]);
+  const file = path.resolve(match[1] === 'before' ? 'docs/hammer-enhancement/before-build' : 'dist', match[2]);
   res.setHeader('Content-Type', file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html');
   fs.createReadStream(file).pipe(res);
 });
