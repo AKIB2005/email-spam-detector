@@ -6,6 +6,7 @@ import { analyzeUrls, type UrlAnalysis } from "./urlIntelligence";
 import { analyzeHeaders, type HeaderAnalysis } from "./headerIntelligence";
 import { analyzeSocial, type SocialAnalysis } from "./socialIntelligence";
 import { analyzeHtml, analyzeAttachments, type ContentAnalysis, type AttachmentMetadata } from "./contentIntelligence";
+import { assessThreat, type ThreatAssessment } from "./threatAssessment";
 import { useLocalEvidence } from "./useLocalEvidence";
 
 export const EXAMPLES = {
@@ -23,6 +24,7 @@ export const EXAMPLES = {
   ],
 } satisfies Record<string, [string, string]>;
 export interface ScanState {
+  assessment: ThreatAssessment | null;
   phase: "idle" | "scanning" | "result";
   message: string;
   error: string;
@@ -36,6 +38,7 @@ export interface ScanState {
   content: { html: ContentAnalysis; attachments: ContentAnalysis; files: AttachmentMetadata[]; qr: string; qrUrls: UrlAnalysis } | null;
 }
 const idle: ScanState = {
+  assessment: null,
   phase: "idle",
   message: "The result will appear here.",
   error: "",
@@ -83,10 +86,13 @@ export function useScanner(
       try { html = analyzeHtml(b); } catch { html = { findings: [], truncated: false, unavailable: true, urls: { urls: [], truncated: false, unavailable: true } }; }
       const content = { html, attachments: analyzeAttachments(evidence.files), files: evidence.files.slice(0, 20), qr: evidence.qr, qrUrls: analyzeUrls("", evidence.qr) };
       const hasEvidence = !!(s.trim() || b.trim() || evidence.files.length || evidence.qr);
+      let modelFailed = !classifier;
+      const assessment = (prediction: Prediction | null) => assessThreat({ prediction, hasText:!!(s.trim() || b.trim()), modelUnavailable:modelFailed, urls:urlAnalysis, headers:headerAnalysis, social:socialAnalysis, html, attachments:content.attachments, fileCount:evidence.files.length, qr:evidence.qr, qrUrls:content.qrUrls, qrFailed:!evidence.qr && !!evidence.status });
       const hide = (error = "", message = idle.message) =>
         setState((prev) => ({
           ...idle,
           reset: true,
+          assessment: hasEvidence ? assessment(null) : null,
           error,
           message,
           urlAnalysis: s.trim() || b.trim() ? urlAnalysis : null,
@@ -103,6 +109,7 @@ export function useScanner(
       try {
         result = classifier.predict(s, b);
       } catch {
+        modelFailed = true;
         return hide(
           "The scan could not be completed. Please check the model and input.",
         );
@@ -114,6 +121,7 @@ export function useScanner(
         setState((prev) => ({
           ...prev,
           phase: "result",
+          assessment: assessment(result),
           result,
           snapshot: [s, b],
           urlAnalysis,
@@ -128,29 +136,20 @@ export function useScanner(
       setState((prev) => ({
         ...prev,
         phase: "scanning",
+        assessment: null,
         urlAnalysis: null,
         headerAnalysis: null,
         socialAnalysis: null,
         content: null,
         error: "",
-        message: "Cleaning the text...",
+        message: "Preparing local results...",
       }));
-      [
-        "Cleaning the text...",
-        "Extracting words and phrases...",
-        "Scoring the email...",
-      ].forEach((message, i) => {
-        scope.current.later(
-          () => setState((prev) => ({ ...prev, message })),
-          (i * 2000) / 3,
-        );
-      });
       scope.current.later(() => {
         busy.current = false;
         show();
       }, 2000);
     },
-    [body, subject, classifier, reduced, clearWork, evidence.decoding, evidence.files, evidence.qr],
+    [body, subject, classifier, reduced, clearWork, evidence.decoding, evidence.files, evidence.qr, evidence.status],
   );
   const latest = useRef(check);
   latest.current = check;

@@ -21,7 +21,7 @@ export function EmptyResult() {
       <h3>Pushing toward legitimate</h3>
       <div className="chips" id="ham-words" />
       <h3>Your email</h3>
-      <div className="hl" id="highlight" />
+      <div className="hl" tabIndex={0} aria-label="Highlighted email content" id="highlight" />
     </div>
   );
 }
@@ -136,7 +136,7 @@ function ResultsView({
         <Chips words={result.hamWords} tone="h" />
       </div>
       <h3>Your email</h3>
-      <div className="hl" id="highlight">
+      <div className="hl" tabIndex={0} aria-label="Highlighted email content" id="highlight">
         <Highlight
           text={(snapshot[0] + "\n" + snapshot[1]).trim()}
           contributions={result.contributions}

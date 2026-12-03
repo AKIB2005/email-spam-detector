@@ -1,0 +1,61 @@
+/* Small shared tokens derived from the incumbent HAMMER palette. */
+:root { color-scheme:dark; --scroll-track:#100e0d; --scroll-thumb:#857468; --scroll-hover:#b99b83; --control-radius:9px; --focus-ring:2px solid var(--accent); --motion-enter:cubic-bezier(.16,1,.3,1); }
+html, textarea, code.prev, .hl, .url-text, .contribution-list { scrollbar-color:var(--scroll-thumb) var(--scroll-track); scrollbar-width:auto; }
+*::-webkit-scrollbar { width:12px; height:12px; }
+*::-webkit-scrollbar-track { background:var(--scroll-track); border-radius:8px; }
+*::-webkit-scrollbar-thumb { background:var(--scroll-thumb); border:3px solid var(--scroll-track); border-radius:8px; min-height:28px; }
+*::-webkit-scrollbar-thumb:hover { background:var(--scroll-hover); }
+*::-webkit-scrollbar-corner { background:var(--scroll-track); }
+@supports selector(::-webkit-scrollbar) {
+  html, textarea, code.prev, .hl, .url-text, .contribution-list { scrollbar-color:auto; }
+}
+::selection { color:var(--text); background:#74331f; }
+input,textarea { caret-color:var(--accent); }
+input::placeholder,textarea::placeholder { color:var(--muted); }
+select { font:inherit; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:var(--control-radius); padding:8px 12px; }
+input[type=checkbox],input[type=radio] { accent-color:var(--accent); }
+summary { min-height:32px; padding-block:5px; text-underline-offset:3px; }
+summary:hover { text-decoration:underline; }
+summary:focus-visible,select:focus-visible { outline:var(--focus-ring); outline-offset:3px; border-radius:4px; }
+details[open] > :not(summary) { animation:evidenceEnter .22s var(--motion-enter) both; }
+@keyframes evidenceEnter { from { opacity:.5; transform:translateY(4px); } to { opacity:1; transform:none; } }
+@media(forced-colors:active) { * { scrollbar-color:auto; } *::-webkit-scrollbar-thumb { background:ButtonText; } }
+.threat-summary { margin:4px 0 24px; padding-bottom:22px; border-bottom:1px solid var(--line); min-width:0; animation:evidenceEnter .3s var(--motion-enter) both; --risk-color:var(--warn); }
+.threat-summary[data-tone=danger] { --risk-color:var(--spam); }
+.threat-summary[data-tone=low] { --risk-color:var(--ham); }
+.threat-summary[data-tone=muted] { --risk-color:var(--muted); }
+.threat-heading { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; }
+.threat-heading h3 { margin:0; color:var(--risk-color); font-size:21px; }
+.threat-heading > span { font-size:17px; font-weight:600; font-variant-numeric:tabular-nums; }
+.threat-heading small { display:block; font-size:12px; font-weight:400; color:var(--muted); }
+.threat-track { margin-top:12px; height:7px; background:var(--line); border-radius:4px; overflow:hidden; }
+.threat-track span { display:block; width:100%; height:100%; background:var(--risk-color); transform:scaleX(var(--risk)); transform-origin:left; animation:riskEnter .65s var(--motion-enter) both; }
+@keyframes riskEnter { from { transform:scaleX(0); } }
+.threat-summary p,.threat-summary small,.threat-summary li { font-size:13px; line-height:1.55; }
+.threat-summary p { color:var(--muted); }
+.priority-findings { list-style:none; padding:0; margin:14px 0; display:grid; gap:10px; }
+.priority-findings li { display:flex; gap:10px; animation:evidenceEnter .28s var(--motion-enter) var(--delay) both; }
+.priority-findings strong { color:var(--risk-color); font-variant-numeric:tabular-nums; }
+.threat-summary summary { color:var(--accent); cursor:pointer; font-size:13px; }
+.coverage-list,.contribution-list { list-style:none; padding:0; }
+.coverage-list li { display:flex; flex-wrap:wrap; gap:4px 10px; padding:8px 0; border-bottom:1px solid var(--line); }
+.coverage-list small { flex-basis:100%; color:var(--muted); }
+.coverage-state { margin-left:auto; color:var(--warn); }
+.contribution-list li { padding:10px 0; overflow-wrap:anywhere; }
+.contribution-list li > div:first-child { display:flex; justify-content:space-between; gap:12px; }
+.contribution-list strong { font-weight:500; }
+.contribution-list span { flex-shrink:0; color:var(--warn); }
+.contribution-list small { color:var(--muted); }
+.contribution-list code { display:block; color:#cfc8c2; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.contribution-track { height:4px; background:var(--line); margin:6px 0; }
+.contribution-track i { display:block; height:100%; background:var(--accent); }
+.assessment-warnings { padding-left:18px; color:var(--muted); }
+.assessment-warnings li + li { margin-top:6px; }
+.ml-separation { margin:0 0 12px; font-size:12px; color:var(--muted); }
+#scanner .card.out:has(.threat-summary) {
+  background:rgba(20,18,18,.6); border-color:var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.4);
+}
+.out:has(#result.spam[style*="display: block"]) .status::after { content:"ML: spam"; }
+.out:has(#result.ham[style*="display: block"]) .status::after { content:"ML: legitimate"; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }

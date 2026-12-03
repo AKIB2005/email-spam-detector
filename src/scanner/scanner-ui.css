@@ -1,0 +1,53 @@
+/* UI-4: interaction refinement within HAMMER's existing composition and palette. */
+#scanner .grid { grid-template-columns:minmax(0,1fr); }
+@media (min-width:880px) { #scanner .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+#scanner .card { min-width:0; }
+/* Contain the original 60px offscreen reveal until its owned completion class arrives. */
+.js #scanner .grid:has(> .card.reveal:not(.done)) { overflow-x:clip; overflow-y:visible; }
+#scanner .card:focus-within { border-color:rgba(232,88,43,.36); }
+#scanner input, #scanner textarea {
+  transition:box-shadow .24s,border-color .24s,background-color .24s;
+  caret-color:var(--accent);
+}
+#scanner .scan-box { transition:box-shadow .24s; }
+#scanner .scan-box:focus-within { box-shadow:0 0 0 3px rgba(232,88,43,.12); }
+#scanner .scan-box:focus-within .frame { opacity:.5; }
+#scanner .scanning .frame { opacity:1; }
+#scanner input::placeholder, #scanner textarea::placeholder { color:var(--muted); }
+#scanner #input-limit { margin:9px 0 0; color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+#scanner #input-limit[data-limit=near] { color:var(--warn); }
+#scanner #input-limit[data-limit=over] { color:var(--spam); font-weight:600; }
+.counter-value { display:inline-block; font-variant-numeric:tabular-nums; animation:counterFeedback .2s ease-out; }
+@keyframes counterFeedback { from { opacity:.6; transform:translateY(2px); } to { opacity:1; transform:none; } }
+#scanner .primary { transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s,box-shadow .22s; }
+#scanner .primary::after { left:0; transform:translateX(-180%) skewX(-20deg); transition:transform .65s var(--ease); }
+#scanner .primary:hover:not(:disabled)::after { left:0; transform:translateX(360%) skewX(-20deg); }
+#scanner .primary:disabled::after { opacity:0; }
+#scanner .primary:active:not(:disabled) { transform:translateY(1px) scale(.98); }
+#scanner .ghost:active { transform:scale(.97); }
+#scanner .ghost { transition:background .2s,border-color .2s,color .2s,transform .18s; }
+#scanner #placeholder { animation:scannerEnter .24s cubic-bezier(.16,1,.3,1) both; }
+@keyframes scannerEnter { from { opacity:.4; transform:translateY(7px); } to { opacity:1; transform:none; } }
+#scanner .out { scroll-margin-top:20px; }
+#scanner .out:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+#scanner #error { padding:12px 14px; border:1px solid rgba(255,98,98,.4); border-radius:9px; background:rgba(255,98,98,.06); animation:scannerEnter .2s ease-out; }
+#scanner #placeholder.inconclusive { padding:24px 14px; border:1px solid rgba(240,195,106,.3); border-radius:10px; background:rgba(240,195,106,.04); }
+#scanner .inconclusive #ptext { color:var(--warn); font-weight:600; }
+#scanner .inconclusive .pulse { display:none; }
+#scanner .file-drop { margin-top:12px; padding:12px; border:1px dashed var(--line); border-radius:10px; transition:border-color .22s,background-color .22s,box-shadow .22s; }
+#scanner .file-drop:focus-within, #scanner .file-drop[data-drop=true] { border-color:var(--accent); background:rgba(232,88,43,.07); box-shadow:inset 0 0 0 1px rgba(232,88,43,.15); }
+#scanner .file-drop label { margin-bottom:8px; }
+#scanner .file-drop label span { display:block; margin-top:4px; font-size:12px; font-weight:400; color:var(--muted); }
+#scanner input[type=file] { min-width:0; border:0; padding:0; background:transparent; }
+#scanner input[type=file]::file-selector-button { min-height:40px; margin-right:10px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; color:var(--text); background:rgba(255,255,255,.05); cursor:pointer; transition:background .2s,border-color .2s; }
+#scanner input[type=file]::file-selector-button:hover { border-color:var(--accent); background:rgba(232,88,43,.1); }
+#scanner .selected-evidence { overflow-wrap:anywhere; margin:8px 0 0; font-size:12px; }
+#scanner .result-back { display:none; }
+@media (max-width:879px) {
+  #scanner .result-back { display:block; margin:0 0 14px; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--accent); }
+}
+@media (prefers-reduced-motion:reduce) {
+  #scanner .primary:active:not(:disabled), #scanner .ghost:active { transform:none; }
+}
+
+  

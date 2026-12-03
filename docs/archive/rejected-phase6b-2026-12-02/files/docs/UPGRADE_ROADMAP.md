@@ -1,0 +1,18 @@
+# HAMMER upgrade roadmap
+
+Phases 1 and 2 are completed; see [Phase 2 verification](PHASE2_VERIFICATION.md). Phase 3 experimental infrastructure is retained; real-data acquisition, training and production replacement remain deferred. Phase 4A URL intelligence and Phase 4B header/social intelligence are completed and verified. Phase 4C adds local HTML, attachment metadata and PNG QR intelligence; see [Phase 4C verification](PHASE4C_VERIFICATION.md). Phase 4D has not begun. Preserve the frozen baseline, model identity, animations and local-only privacy guarantees. No further dataset research is authorized.
+
+Approved order change: Phase 6 now precedes Phase 4D. Phase 6A's independent critique and graphite Cobalt & Steel direction are approved; Phase 6B implements global identity, navigation, landing/features/footer and responsive entrances. See [6A brief](PHASE6A_DESIGN_BRIEF.md), [design system](../DESIGN.md) and [6B verification](PHASE6B_VERIFICATION.md). Stop before 6C scanner experience, 6D results and 6E final refinement until authorized. Candidate screenshots are not approved visual baselines.
+
+| Phase | Scope and acceptance gates |
+| --- | --- |
+| 2 — React, TypeScript, Vite | Migrate with visual/functional parity: scanner, explanations, hammer/scan/result animations, keyboard controls, responsive and reduced-motion behavior. Require screenshot comparison and model/preprocessing regression parity before switching entrypoints. |
+| 3 — ML advancement | Experimental infrastructure and research are retained. Real-data acquisition, training, evaluation and production replacement are deferred; no real-data model training is claimed complete. Resume only with separate authorization and documented data, leakage, privacy, evaluation and browser-parity gates. |
+| 4 — Multi-engine cybersecurity | 4A: URL/domain indicators. 4B: untrusted header and social-language indicators. 4C: inert HTML checks, attachment metadata and local PNG QR decoding, with existing URL rules reused for extracted destinations. See [4A verification](PHASE4A_VERIFICATION.md), [4B verification](PHASE4B_VERIFICATION.md) and [4C verification](PHASE4C_VERIFICATION.md). No combined safety verdict, network lookups or production classifier changes. Phase 4D requires separate authorization. |
+| 5 — Forensic workspace | EML parsing, Threat DNA evidence summaries, email comparison and downloadable reports. Separate model signals from verified facts; bound MIME/attachment parsing, sanitize previews and keep files local by default. |
+| 6 — Flagship interface | Evolve the approved visual identity with premium animations, GSAP, Motion and optional Three.js only after performance/accessibility assessment. Preserve reduced motion, keyboard access and lightweight fallbacks. |
+| 7 — Learning and analytics | ML laboratory, model analytics, synthetic phishing simulator and HAMMER Academy. Label experiments clearly, use synthetic/redacted examples and prevent simulation output being confused with verified security findings. |
+| 8 — Hardening | Security/privacy review, accessibility audit, offline support and performance optimization. Design/test CSP, integrity controls, local retention controls, parser limits, worker isolation and offline caching with model version management. |
+| 9 — Optional integrations | Gmail integration, browser extension, authentication and cloud synchronization only by explicit opt-in. Establish minimum permissions, consent, token isolation, retention/deletion policy and local-only mode before implementation. |
+
+Outstanding Phase 1 audit limitations are documented in [BASELINE.md](../BASELINE.md). Future release gates must not convert documented metrics into reproduced claims without evaluation artifacts.

@@ -1,0 +1,54 @@
+/* Additive landing refinements. The original identity and hammer remain authoritative. */
+body::before { inset:-24px; animation-name:landingAmbient; }
+@keyframes landingAmbient {
+  from { transform:translate3d(-5px,4px,0); opacity:.9; }
+  to { transform:translate3d(5px,-4px,0); opacity:1; }
+}
+.hero::after {
+  content:""; position:absolute; width:min(440px,100%); aspect-ratio:1;
+  left:50%; top:35%; translate:-50% -50%; pointer-events:none; opacity:0;
+  background:radial-gradient(ellipse,rgba(232,88,43,.075),transparent 70%);
+  transform:translate3d(var(--light-x,0px),var(--light-y,0px),0);
+  transition:opacity .5s ease,transform .35s cubic-bezier(.16,1,.3,1);
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .hero[data-pointer-lit]::after { opacity:1; }
+}
+.hero .tag, .hero h1, .hero .sub, .hero .stat {
+  animation-name:landingRise; animation-timing-function:cubic-bezier(.16,1,.3,1);
+}
+@keyframes landingRise { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
+.hero .cta {
+  animation-name:landingRise,landingPulse;
+  animation-duration:.8s,4.8s;
+  animation-timing-function:cubic-bezier(.16,1,.3,1),ease-in-out;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s,outline-offset .22s;
+  outline-offset:4px;
+}
+@keyframes landingPulse {
+  0%,100% { box-shadow:0 8px 30px rgba(232,88,43,.28); }
+  50% { box-shadow:0 9px 36px rgba(232,88,43,.38); }
+}
+@media (hover:hover) and (pointer:fine) {
+  .hero .cta:hover { transform:translateY(-2px); filter:brightness(1.08); }
+}
+.hero .cta:active { transform:translateY(1px) scale(.985); filter:brightness(.98); }
+.hero .cta:focus-visible, .sidenav .sn:focus-visible, footer a:focus-visible {
+  outline:2px solid var(--accent); outline-offset:4px;
+}
+.sidenav .sn { transition:width .36s var(--ease),background .25s,color .25s,box-shadow .25s,transform .18s; }
+.sidenav .sn:hover svg, .sidenav .sn:focus-visible svg { transform:scale(1.08) rotate(-4deg); }
+.sidenav .sn:active { transform:scale(.96); }
+footer a { text-underline-offset:3px; transition:color .2s,text-underline-offset .2s; }
+footer a:hover { color:var(--accent); text-underline-offset:5px; }
+.js #how .reveal, .js #model .reveal {
+  transition-duration:.75s;
+  transition-timing-function:cubic-bezier(.16,1,.3,1);
+}
+.js #how .reveal:not(.in), .js #model .reveal:not(.in) { filter:blur(2px); }
+#how, #model { scroll-margin-top:24px; }
+@media (prefers-reduced-motion:reduce) {
+  .hero::after { display:none; }
+  .hero .cta:hover, .hero .cta:active, .sidenav .sn:active,
+  .sidenav .sn:hover svg, .sidenav .sn:focus-visible svg { transform:none; }
+}

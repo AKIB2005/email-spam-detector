@@ -1,0 +1,15 @@
+# UI-5 - Results enhancement
+
+Implemented for visual approval; Phase 5 remains stopped. Original black/orange HAMMER identity, typography, composition, approved hammer/landing/scanner interactions retained. No design skills or new dependencies.
+
+[ThreatSummary](../src/scanner/ThreatSummary.tsx) adds a single section within the existing output panel, not a new dashboard: categorical risk and a 0-100 heuristic index, an animated transform-based indicator, top three awarded findings, visible conflict warnings and contextual advice. The original ML verdict and animated spam probability remain separately labeled below. Outer panel tint is neutral when the unified section is present so a legitimate ML result cannot paint a critical contextual assessment green.
+
+A keyboard-accessible native disclosure provides all seven coverage states, limitations, grouped evidence, engine provenance, configured/awarded points and contribution bars. Global and policy caveats remain available there; the primary view states plainly that the index is not a probability and absence of indicators does not establish safety. No processing stages, progress percentages, security findings or model probabilities are fabricated.
+
+Animations use CSS transforms/opacity and actual completed assessment state: section entrance, bounded evidence stagger, index fill and disclosure content fade. Native disclosure closing remains immediate; no synthetic height timers. Reduced motion disables animation/transition. Existing ML visualization, hammer contact/timing and scanner focus/clear/rescan behavior remain. No new rendering loop or network request.
+
+Verification: final results are recorded in [Phase 4D verification](PHASE4D_VERIFICATION.md). Browser coverage includes low-risk legitimate input, high-evidence critical input, unsupported-vocabulary insufficient evidence, conflicts, seven-engine disclosure, keyboard navigation, nested scrolling, mobile discovery and Clear/rescan. [Raw review evidence](phase4d-evidence/review/results.json). Captures include landing, scanner, legitimate/suspicious results, disclosure, cleaned-text explanation, model report, footer and insufficient evidence before/after at 360/390/768/1024/1440px in normal/reduced motion. New captures are review evidence, not approved replacement goldens.
+
+Physical-device GPU performance and Firefox runtime remain unverified. Existing historical ML evaluation values were not rerun or reinterpreted as security accuracy. See [aggregation policy and limitations](PHASE4D_VERIFICATION.md).
+
+Final new browser review: **252 passed, 0 failed**, all five widths and both motion modes. Existing landing 156, scanner 253, hammer 71 and Phase 4C 205 checks passed; Phase 4A/4B suites also completed successfully. Unit tests: 67 passed. Typecheck, production build and whitespace checks passed. Reviewed the final neutral-panel screenshots after correcting CSS specificity. [Desktop result](phase4d-evidence/review/after-1440-no-preference-suspicious.png), [mobile breakdown](phase4d-evidence/review/after-390-reduce-breakdown.png). Visual approval remains pending.

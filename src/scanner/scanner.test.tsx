@@ -28,6 +28,17 @@ let root: Root;
 let scan: ScanController;
 const predict = vi.fn<Classifier["predict"]>(() => prediction);
 const classifier = { predict };
+it("replaces unified assessments on repeated scans and removes all prior evidence on Clear", () => {
+  mount(true);
+  for (const body of ["enter your password", "project meeting", "urgent prize"]) {
+    act(() => scan.check("", body));
+    expect(document.querySelectorAll(".threat-summary")).toHaveLength(1);
+    expect(document.querySelectorAll("#result")).toHaveLength(1);
+  }
+  act(() => scan.clear());
+  expect(document.querySelectorAll(".threat-summary")).toHaveLength(0);
+  expect(scan.state.assessment).toBeNull();
+});
 function Harness({ reduced = false }: { reduced?: boolean }) {
   scan = useScanner(reduced, classifier);
   return (

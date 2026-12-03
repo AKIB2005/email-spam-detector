@@ -59,17 +59,20 @@ export function useDecorations(reduced: boolean) {
       cleanups.push(() => observer.disconnect());
     } else revealEls.forEach(reveal);
     const links = all(".sn");
+    links.forEach(link=>{if(link.classList.contains("on"))link.setAttribute("aria-current","location");});
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(
         (entries) =>
           entries.forEach((entry) => {
             if (entry.isIntersecting)
-              links.forEach((link) =>
+              links.forEach((link) => {
+                if(link.getAttribute("href")==="#"+entry.target.id)link.setAttribute("aria-current","location");
+                else link.removeAttribute("aria-current");
                 link.classList.toggle(
                   "on",
                   link.getAttribute("href") === "#" + entry.target.id,
-                ),
-              );
+                );
+              });
           }),
         { rootMargin: "-40% 0px -50% 0px" },
       );
@@ -106,6 +109,19 @@ export function useDecorations(reduced: boolean) {
     window.addEventListener("scroll", onScroll, { passive: true });
     cleanups.push(() => window.removeEventListener("scroll", onScroll));
     progress();
+    const hero=document.querySelector<HTMLElement>(".hero");
+    if(hero){
+      const preference=window.matchMedia("(prefers-reduced-motion: reduce)"),fine=window.matchMedia("(hover: hover) and (pointer: fine)");
+      let queued=false,x=0,y=0;
+      const reset=()=>{x=y=0;hero.removeAttribute("data-pointer-lit");hero.style.removeProperty("--light-x");hero.style.removeProperty("--light-y");};
+      const move=(event:PointerEvent)=>{
+        if(preference.matches||!fine.matches||event.pointerType==="touch")return;
+        const rect=hero.getBoundingClientRect();x=Math.max(-70,Math.min(70,(event.clientX-rect.left-rect.width/2)*.16));y=Math.max(-40,Math.min(40,(event.clientY-rect.top-rect.height/2)*.1));hero.setAttribute("data-pointer-lit","");
+        if(!queued){queued=true;scope.frame(()=>{queued=false;if(!hero.hasAttribute("data-pointer-lit"))return;hero.style.setProperty("--light-x",x+"px");hero.style.setProperty("--light-y",y+"px");});}
+      };
+      hero.addEventListener("pointermove",move,{passive:true});hero.addEventListener("pointerleave",reset);preference.addEventListener("change",reset);fine.addEventListener("change",reset);
+      cleanups.push(()=>{hero.removeEventListener("pointermove",move);hero.removeEventListener("pointerleave",reset);preference.removeEventListener("change",reset);fine.removeEventListener("change",reset);reset();});
+    }
     all(".card").forEach((el) => {
       const move = (event: PointerEvent) => {
         const rect = el.getBoundingClientRect();

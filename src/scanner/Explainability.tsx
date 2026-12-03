@@ -59,7 +59,7 @@ function ExplainabilityView({ scan }: { scan: ScanController }) {
               awaiting(0)
             )}
           </p>
-          <code className="prev" id="s1c" hidden={!result}>
+          <code className="prev" tabIndex={0} aria-label="Cleaned email preview" id="s1c" hidden={!result}>
             {result
               ? result.cleaned.length > 220
                 ? result.cleaned.slice(0, 220) + "..."

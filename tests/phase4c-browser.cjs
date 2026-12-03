@@ -1,6 +1,7 @@
 const { chromium } = require('playwright');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const output = path.resolve('docs/phase4c-verification');
+const output = process.env.HAMMER_PHASE4C_OUTPUT ? path.resolve(process.env.HAMMER_PHASE4C_OUTPUT) : fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'hammer-phase4c-'));
+if (process.env.HAMMER_PHASE4C_OUTPUT && fs.existsSync(output)) throw new Error('Choose a new output directory; prior evidence is preserved.');
 fs.mkdirSync(output, { recursive: true });
 let checks = 0; const check = (value, message) => { assert.ok(value, message); checks++; };
 const server = http.createServer((req, res) => {
